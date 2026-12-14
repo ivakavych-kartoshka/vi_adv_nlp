@@ -1,0 +1,195 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Packages (Compile with XeLaTeX for full Vietnamese Unicode support) ---
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}[Scale=0.9]
+
+\usepackage[top=2.2cm, bottom=2.2cm, left=2.3cm, right=2.3cm]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    urlcolor=blue!70!black,
+    citecolor=blue!70!black
+}
+
+\definecolor{primaryblue}{RGB}{24, 78, 119}
+\definecolor{accentteal}{RGB}{30, 129, 136}
+\definecolor{lightgraybg}{RGB}{246, 248, 250}
+
+\title{
+    \vspace{-1.0cm}
+    {\Large \textbf{\color{primaryblue} Research Proposal}}\\[0.35em]
+    {\LARGE \textbf{Beyond Text Normalization: Robust and Evidence-Grounded Vietnamese Language Models under Adversarial Linguistic Transformations}}\\[0.35em]
+    {\normalsize \textit{Nâng cao độ bền vững và khả năng giải thích của mô hình NLP tiếng Việt trước các biến thể ngôn ngữ có chủ đích}}
+}
+\author{
+    \textbf{Tác giả:} [Họ và tên của bạn] \\
+    \textbf{Giảng viên hướng dẫn:} [Họ và tên GVHD] \\
+    \small \texttt{Mục tiêu: Hội nghị Quốc tế NLP (ACL/EMNLP/COLING Findings, IJCNLP-AACL, PACLIC)}
+}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Các mô hình xử lý ngôn ngữ tự nhiên tiếng Việt trong bài toán kiểm duyệt nội dung (phát hiện ngôn từ thù ghét, bình luận độc hại, lừa đảo) thường sụt giảm mạnh hiệu năng khi đối mặt với các \textbf{biến thể ngôn ngữ có chủ đích (\textit{adversarial linguistic transformations})} như bỏ dấu, đổi dấu thanh, teencode, chèn ký tự ngăn cách hoặc thay chữ số (\textit{leetspeak}). Các giải pháp truyền thống phụ thuộc vào bước tiền xử lý \textit{Text Normalization} dễ bị phá vỡ trước biến thể mới ngoài từ điển (OOV), gặp nhập nhằng ngữ cảnh khi mất dấu, và không cung cấp được bằng chứng giải thích cho người kiểm duyệt. Đề tài đề xuất một khung phương pháp vượt ra ngoài chuẩn hóa văn bản tĩnh, gồm: (1) \textbf{ViAdv-Transform Suite} --- bộ phân loại và sinh 5 nhóm biến thể đối kháng đặc thù tiếng Việt có căn chỉnh bằng chứng; (2) \textbf{Evidence-Grounded Contrastive Robustness} --- cơ chế huấn luyện đồng thời giúp mô hình trích xuất đúng cụm từ bằng chứng (\textit{evidence spans}) bất biến giữa văn bản gốc và văn bản biến thể; và (3) \textbf{Đánh giá toàn diện} trên cả mô hình encoder nhẹ (\texttt{PhoBERT-v2}, \texttt{ViDeBERTa}, \texttt{XLM-R}) lẫn LLM hiện đại (\texttt{Qwen2.5-7B}, \texttt{Llama-3-8B}) nhằm chứng minh hiệu quả vượt trội về cả độ bền vững ($\Delta F_1$) lẫn độ trung thực giải thích (\textit{faithfulness}).
+\end{abstract}
+
+\section{Động lực và Khoảng trống nghiên cứu}
+Tiếng Việt là ngôn ngữ giàu thanh điệu và dấu phụ, nơi chỉ một thay đổi nhỏ ở dấu thanh hoặc ký tự có thể làm lệch hoàn toàn biểu diễn token của mô hình ngôn ngữ. Trong thực tế mạng xã hội Việt Nam, người dùng thường xuyên biến đổi văn bản có chủ đích để vượt qua bộ lọc tự động. Các nghiên cứu hiện có tồn tại ba khoảng trống chính:
+\begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+    \item \textbf{Hạn chế của tiền xử lý \textit{Text Normalization}:} Các bộ chuẩn hóa dựa trên từ điển hoặc mô hình seq2seq dễ thất bại khi gặp biến thể kết hợp đa tầng (ví dụ: \texttt{c.h.3.t}, \texttt{ng00}) và gây tích lũy lỗi (\textit{error propagation}) sang mô hình phân loại phía sau.
+    \item \textbf{Thiếu bộ chuẩn đánh giá đối kháng tiếng Việt có hệ thống:} Chưa có benchmark chuẩn hóa phân tách rõ tác động của từng phép biến đổi đặc thù tiếng Việt (dấu thanh, teencode, obfuscation, biến thể phức hợp) đối với cả mô hình nhỏ lẫn LLM hiện đại.
+    \item \textbf{Tách rời giữa Độ bền vững (\textit{Robustness}) và Khả năng giải thích (\textit{Explainability}):} Phần lớn nghiên cứu tăng cường độ bền vững chỉ tối ưu nhãn phân loại mà không kiểm tra xem mô hình có thực sự dựa vào đúng \textit{bằng chứng ngữ nghĩa} hay đang học vẹt các đặc trưng giả tạo (\textit{spurious correlations}).
+\end{enumerate}
+
+\section{Câu hỏi nghiên cứu (Research Questions)}
+Để giải quyết ba khoảng trống trên, đề tài đặt ra bốn câu hỏi nghiên cứu trọng tâm dẫn dắt toàn bộ thiết kế phương pháp và thực nghiệm:
+\begin{description}[leftmargin=1.5em, style=nextline, itemsep=4pt]
+    \item[\textbf{\color{primaryblue} RQ1 (Mức độ tổn thương và giới hạn của Text Normalization):}]
+    Các mô hình ngôn ngữ tiếng Việt hiện đại (từ encoder nhẹ như \texttt{PhoBERT-v2}, \texttt{ViDeBERTa}, \texttt{XLM-R} đến LLM như \texttt{Qwen2.5-7B}, \texttt{Llama-3-8B}) suy giảm hiệu năng ra sao trước từng nhóm biến thể ngôn ngữ có chủ đích trong \textit{ViAdv-Transform Suite}, và các pipeline chuẩn hóa văn bản truyền thống thất bại nghiêm trọng nhất ở những dạng biến thể nào (OOV, mất dấu nhập nhằng ngữ cảnh, biến thể phức hợp đa tầng)?
+
+    \item[\textbf{\color{primaryblue} RQ2 (Hiệu quả bền vững của Evidence-Grounded Contrastive Robustness):}]
+    Việc tích hợp cơ chế trích xuất bằng chứng (\textit{Rationale Head}) với hàm mất mát liên kết ($\mathcal{L}_{\text{cons}}$, $\mathcal{L}_{\text{evid}}$, $\mathcal{L}_{\text{sparse}}$) có giúp giảm đáng kể mức sụt giảm hiệu năng ($\Delta F_1$) so với \textit{Text Normalization} và \textit{Standard Adversarial Training}, đồng thời khái quát hóa tốt sang các mẫu biến thể chưa từng gặp trong lúc huấn luyện (\textit{unseen transformations}) hay không?
+
+    \item[\textbf{\color{primaryblue} RQ3 (Tính nhất quán và độ trung thực của bằng chứng giải thích):}]
+    Dưới tác động của biến thể đối kháng, các cụm từ bằng chứng (\textit{evidence spans}) do mô hình đề xuất trích xuất có giữ được sự căn chỉnh ngữ nghĩa giữa văn bản gốc $x$ và văn bản biến thể $\tilde{x}$, đồng thời đạt độ trung thực giải thích cao hơn (đo bằng \textit{Evidence Span IoU}, \textit{Comprehensiveness} và \textit{Sufficiency}) so với các phương pháp hậu kiểm hay không?
+
+    \item[\textbf{\color{primaryblue} RQ4 (Đánh đổi hiệu năng -- chi phí giữa SLM bền vững và LLM):}]
+    Liệu một mô hình encoder nhẹ (\texttt{PhoBERT-v2} / \texttt{ViDeBERTa}) được huấn luyện theo khung \textit{Evidence-Grounded Robustness} có thể đạt độ bền vững và chất lượng giải thích tương đương hoặc vượt trội các LLM cỡ 7B--8B (Zero-shot / Few-shot Rationale Prompting) với độ trễ suy luận (\textit{inference speed}) thấp hơn nhiều lần để triển khai thực tế hay không?
+\end{description}
+
+\section{Phân loại biến thể đối kháng tiếng Việt (ViAdv-Transform Suite)}
+Bảng~\ref{tab:taxonomy} hệ thống hóa 5 nhóm biến thể ngôn ngữ có chủ đích đặc thù tiếng Việt được xây dựng trong khuôn khổ đề tài, đi kèm cơ chế tự động căn chỉnh vị trí span bằng chứng giữa văn bản gốc $x$ và văn bản biến thể $\tilde{x}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Hệ thống 5 nhóm biến thể ngôn ngữ đối kháng tiếng Việt (\textbf{ViAdv-Transform Suite}).}
+\label{tab:taxonomy}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{3.6cm}p{5.8cm}p{5.5cm}@{}}
+\toprule
+\textbf{Nhóm biến thể} & \textbf{Cơ chế đặc thù tiếng Việt} & \textbf{Ví dụ minh họa} \\
+\midrule
+1. Diacritic Drop & Bỏ dấu thanh và dấu mũ có kiểm soát theo tỷ lệ $p$ & \textit{``lừa đảo''} $\rightarrow$ \texttt{lua dao} \\
+2. Diacritic Swap & Đổi dấu thanh sang dấu khác trong cùng nhóm nguyên âm & \textit{``chết sớm''} $\rightarrow$ \texttt{chệt sờm} \\
+3. Teencode \& Phonetic & Thay thế bằng viết tắt mạng xã hội, viết theo phát âm & \textit{``không biết gì''} $\rightarrow$ \texttt{ko bít j} \\
+4. Obfuscation \& Leet & Chèn dấu phân cách hoặc thay chữ cái bằng chữ số & \textit{``đồ rác''} $\rightarrow$ \texttt{đ.ồ r4c} \\
+5. Compound Attack & Kết hợp đa tầng (mức độ $s \in \{1, 2, 3\}$) & \textit{``ngu quá không biết''} $\rightarrow$ \texttt{n.g.0.0 wa ko bit} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Kiến trúc Evidence-Grounded Robustness}
+Thay vì coi \textit{Explainability} là bước hậu kiểm tách biệt, kiến trúc đề xuất (Hình~\ref{fig:arch}) tích hợp trực tiếp bộ trích xuất bằng chứng (\textit{Rationale Head}) vào vòng lặp huấn luyện đối kháng để \textbf{dùng bằng chứng làm mỏ neo tăng cường độ bền vững}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=0.8cm and 0.85cm,
+    box/.style={rectangle, draw=primaryblue, thick, rounded corners=3pt, fill=lightgraybg, align=center, minimum height=0.9cm, minimum width=2.8cm, font=\small},
+    loss/.style={rectangle, draw=accentteal, thick, dashed, rounded corners=3pt, fill=accentteal!10, align=center, minimum height=0.8cm, minimum width=3.2cm, font=\footnotesize},
+    arrow/.style={-{Stealth[length=2.4mm]}, thick, draw=primaryblue!85}
+]
+    % Inputs
+    \node[box] (clean) {Văn bản gốc $x$\\(Clean Input)};
+    \node[box, below=1.1cm of clean] (adv) {Văn bản biến thể $\tilde{x}$\\(\textbf{ViAdv-Transform})};
+
+    % Shared Encoder
+    \node[box, right=1.1cm of clean, yshift=-0.95cm, minimum height=2.2cm, fill=primaryblue!10] (enc) {Shared Vietnamese\\LM Encoder\\(\texttt{PhoBERT / XLM-R})};
+
+    % Rationale Head & Classifier
+    \node[box, right=1.1cm of enc, yshift=0.7cm] (rat) {Rationale Head\\Evidence Mask $\mathbf{m}, \tilde{\mathbf{m}}$};
+    \node[box, right=1.1cm of enc, yshift=-0.7cm] (pool) {Evidence-Weighted\\Pooling + Classifier};
+
+    % Losses
+    \node[loss, right=1.0cm of rat] (levid) {$\mathcal{L}_{\text{evid}} + \gamma \mathcal{L}_{\text{sparse}}$\\(Evidence Alignment)};
+    \node[loss, right=1.0cm of pool] (lcls) {$\mathcal{L}_{\text{cls}} + \alpha \mathcal{L}_{\text{cons}}$\\(Prediction Consistency)};
+
+    % Arrows
+    \draw[arrow] (clean.east) -- ++(0.35,0) |- ([yshift=0.45cm]enc.west);
+    \draw[arrow] (adv.east) -- ++(0.35,0) |- ([yshift=-0.45cm]enc.west);
+    \draw[arrow] ([yshift=0.45cm]enc.east) -- ++(0.35,0) |- (rat.west);
+    \draw[arrow] ([yshift=-0.45cm]enc.east) -- ++(0.35,0) |- (pool.west);
+    \draw[arrow] (rat.south) -- (pool.north);
+    \draw[arrow] (rat.east) -- (levid.west);
+    \draw[arrow] (pool.east) -- (lcls.west);
+\end{tikzpicture}
+\caption{Kiến trúc \textbf{Evidence-Grounded Contrastive Robustness} cho mô hình ngôn ngữ tiếng Việt.}
+\label{fig:arch}
+\end{figure}
+
+\section{Mô hình hóa toán học}
+Cho cặp mẫu $(x, \tilde{x})$ với nhãn $y$, trong đó $\tilde{x} = \mathcal{T}(x)$ được sinh từ \textit{ViAdv-Transform Suite}. Bộ mã hóa chia sẻ cho ra chuỗi biểu diễn ẩn $\mathbf{H} = [\mathbf{h}_1, \dots, \mathbf{h}_L] \in \mathbb{R}^{L \times d}$ (tương ứng $\tilde{\mathbf{H}}$ cho $\tilde{x}$).
+
+\subsection{Trích xuất bằng chứng và Tổng hợp có trọng số}
+Đầu dự đoán bằng chứng (\textit{Rationale Head}) tính điểm tầm quan trọng cho từng token $m_t = \sigma(\mathbf{w}_r^\top \tanh(\mathbf{W}_r \mathbf{h}_t)) \in [0, 1]$. Biểu diễn câu được tổng hợp dựa trực tiếp trên bằng chứng:
+\begin{equation}
+\mathbf{z} = \sum_{t=1}^{L} \frac{m_t}{\sum_{k=1}^{L} m_k + \epsilon} \mathbf{h}_t, \qquad \hat{\mathbf{p}} = \text{softmax}(\mathbf{W}_c \mathbf{z} + \mathbf{b}_c).
+\end{equation}
+
+\subsection{Hàm mất mát liên kết Độ bền vững và Giải thích}
+Để đảm bảo mô hình vừa phân loại chính xác, vừa bất biến trước biến thể bề mặt, vừa tập trung vào đúng bằng chứng cô đọng, ta tối ưu hàm mất mát tổng hợp:
+\begin{equation}
+\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{cls}} + \alpha \mathcal{L}_{\text{cons}} + \beta \mathcal{L}_{\text{evid}} + \gamma \mathcal{L}_{\text{sparse}},
+\end{equation}
+trong đó:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+    \item $\mathcal{L}_{\text{cls}} = \frac{1}{2}\big(\text{CE}(\hat{\mathbf{p}}, y) + \text{CE}(\tilde{\mathbf{p}}, y)\big)$ là mất mát phân loại trên cả câu gốc và câu biến thể.
+    \item $\mathcal{L}_{\text{cons}} = \frac{1}{2}\big(D_{\text{KL}}(\hat{\mathbf{p}} \,\|\, \tilde{\mathbf{p}}) + D_{\text{KL}}(\tilde{\mathbf{p}} \,\|\, \hat{\mathbf{p}})\big)$ ép phân phối dự đoán nhất quán hai chiều giữa $x$ và $\tilde{x}$.
+    \item $\mathcal{L}_{\text{evid}}$ căn chỉnh mật độ bằng chứng (và giám sát trực tiếp bằng span vàng trên tập con có gán nhãn bằng chứng), giúp bằng chứng dự đoán không bị trượt sang từ vô nghĩa khi gặp biến thể.
+    \item $\mathcal{L}_{\text{sparse}} = \frac{1}{2L}\big(\|\mathbf{m}\|_1 + \|\tilde{\mathbf{m}}\|_1\big)$ khuyến khích mô hình chỉ chọn các cụm từ bằng chứng cô đọng, dễ giải thích cho con người.
+\end{itemize}
+
+\section{Kế hoạch thực nghiệm}
+Bảng~\ref{tab:exp} trình bày thiết lập thực nghiệm trên 3 bộ dữ liệu tiếng Việt chuẩn, đối chiếu giữa mô hình encoder nhẹ và LLM hiện đại.
+
+\begin{table}[htbp]
+\centering
+\caption{Thiết lập thực nghiệm cho đề tài \textbf{Beyond Text Normalization}.}
+\label{tab:exp}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{3.4cm}p{11.8cm}@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Cấu hình dự kiến} \\
+\midrule
+Datasets & \textbf{ViHSD} (Hate Speech), \textbf{ViCTSD} (Toxic Speech), \textbf{UIT-VSFC} (Sentiment) \\
+Backbones (SLM) & \texttt{PhoBERT-base-v2}, \texttt{ViDeBERTa-base}, \texttt{XLM-RoBERTa-base} \\
+LLM Baselines & \texttt{Qwen2.5-7B-Instruct}, \texttt{Llama-3-8B-Instruct} (Zero-shot / Few-shot + Rationale Prompting) \\
+Baselines đối chứng & (1) Fine-tuning chuẩn, (2) Text Normalization Pipeline, (3) Standard Adversarial Training, (4) Phương pháp đề xuất (\textit{Evidence-Grounded}) \\
+Metrics Độ bền vững & Clean Macro-$F_1$ ($\uparrow$), Adversarial Macro-$F_1$ ($\uparrow$), Robustness Drop $\Delta F_1$ ($\downarrow$) \\
+Metrics Giải thích & Evidence Span IoU ($\uparrow$), Comprehensiveness ($\uparrow$), Sufficiency ($\downarrow$), Inference Speed (ms/sample) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Lộ trình thực hiện (16 tuần --- Gối đầu sau Bài 1)}
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+    \item \textbf{Tuần 1--3:} Hoàn thiện bộ sinh biến thể \textbf{ViAdv-Transform Suite} và gán nhãn kiểm định bằng chứng cho tập con 300--500 mẫu trên ViHSD/ViCTSD.
+    \item \textbf{Tuần 4--6:} Đánh giá đường cơ sở (Fine-tuning chuẩn, Text Normalization, và LLM Zero-shot) để lượng hóa mức sụt giảm $\Delta F_1$ trên từng nhóm biến thể.
+    \item \textbf{Tuần 7--10:} Huấn luyện và tinh chỉnh kiến trúc \textbf{Evidence-Grounded Contrastive Robustness} trên \texttt{PhoBERT-v2}, \texttt{ViDeBERTa} và \texttt{XLM-R}.
+    \item \textbf{Tuần 11--13:} Chạy Ablation Study (tắt $\mathcal{L}_{\text{cons}}$, tắt $\mathcal{L}_{\text{evid}}$, đánh giá độ trung thực giải thích Comprehensiveness/Sufficiency) và phân tích lỗi.
+    \item \textbf{Tuần 14--16:} Viết bản thảo LaTeX, nhận góp ý từ GVHD, công khai mã nguồn/benchmark trên GitHub và nộp hội nghị.
+\end{itemize}
+
+\section{Các vấn đề xin ý kiến Giảng viên hướng dẫn}
+\begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+    \item \textbf{Chiến lược phối hợp 2 bài báo:} Em dự kiến hoàn thiện và nộp Bài 1 (\textit{ProvenanceGuard}) trước, sau đó triển khai gối đầu Bài 2 trong lúc chờ phản biện --- thầy/cô thấy lộ trình này có hợp lý với mục tiêu hồ sơ học bổng Thạc sĩ không?
+    \item \textbf{Phạm vi gán nhãn bằng chứng (\textit{Evidence Spans}):} Em dự kiến dùng quy trình bán tự động (\textit{LLM-assisted annotation + kiểm định thủ công}) trên tập kiểm thử 300--500 mẫu của ViHSD/ViCTSD để đo Span IoU --- thầy/cô có gợi ý tiêu chuẩn kiểm định liên người gán nhãn (IAA / Cohen's Kappa) nào cần áp dụng không?
+    \item \textbf{Hội nghị mục tiêu:} Thầy/cô đề xuất nên nhắm track \textit{Multilinguality / Low-resource} của ACL/EMNLP/COLING Findings hay các hội nghị khu vực như IJCNLP-AACL / PACLIC?
+\end{enumerate}
+
+\end{document}

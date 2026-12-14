@@ -1,0 +1,32 @@
+# Beyond Text Normalization: Evidence-Grounded Vietnamese Robustness Config
+experiment_name: "vihsd_phobert_evidence_robust"
+seed: 42
+
+dataset:
+  name: "vihsd"                  # vihsd | victsd | uit_vsfc
+  train_path: "data/raw/vihsd_train.jsonl"
+  test_path: "data/raw/vihsd_test.jsonl"
+  num_labels: 3                  # 0: CLEAN, 1: OFFENSIVE, 2: HATE
+
+adversarial_suite:
+  transforms:
+    - "diacritic_drop"
+    - "diacritic_swap"
+    - "teencode_phonetic"
+    - "obfuscation_leetspeak"
+    - "compound_attack"
+  severity: 2                    # 1 (mild) | 2 (moderate) | 3 (severe)
+  perturb_prob: 0.45
+
+model:
+  backbone: "vinai/phobert-base-v2"   # vinai/phobert-base-v2 | xlm-roberta-base | Qwen/Qwen2.5-7B-Instruct
+  max_length: 256
+  dropout: 0.1
+
+training:
+  alpha_consistency: 0.5         # Weight for KL / contrastive representation alignment
+  beta_evidence: 0.3             # Weight for evidence-span grounding loss
+  sparsity_reg: 0.05             # Rationale sparsity penalty
+  learning_rate: 2.0e-5
+  batch_size: 16
+  epochs: 5
