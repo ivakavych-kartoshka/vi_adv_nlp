@@ -208,6 +208,7 @@ def main() -> None:
     parser.add_argument("--dataset_name", type=str, default="uit_vsfc")
     parser.add_argument("--severities", nargs="+", type=int, default=[2, 3])
     parser.add_argument("--apply_text_norm", action="store_true", help="Apply ClassicalVietnameseNormalizer at inference (Baseline #2)")
+    parser.add_argument("--use_word_seg", action="store_true", help="Enable pyvi Vietnamese word segmentation")
     parser.add_argument("--clean_label", type=int, default=0, help="Label ID for benign/clean class (for Benign Adv FPR)")
     parser.add_argument("--evid_threshold", type=float, default=0.5)
     parser.add_argument("--eval_faithfulness", action="store_true")
@@ -237,6 +238,7 @@ def main() -> None:
     model.eval()
 
     use_norm = args.apply_text_norm or (mode == "text_norm")
+    use_word_seg = args.use_word_seg or bool(train_cfg.get("use_word_seg", False))
     normalizer = ClassicalVietnameseNormalizer() if use_norm else None
 
     # 1. Evaluate Clean Test
@@ -252,6 +254,7 @@ def main() -> None:
         is_train=False,
         use_adv_view=False,
         normalizer=normalizer,
+        use_word_seg=use_word_seg,
     )
     clean_loader = DataLoader(clean_ds, batch_size=args.batch_size, shuffle=False, collate_fn=collator)
 
@@ -261,6 +264,9 @@ def main() -> None:
     )
     clean_metrics = compute_classification_metrics(y_true_c, y_pred_c)
     clean_f1 = clean_metrics["macro_f1"]
+    predictions_dump: Dict[str, Dict[str, List[int]]] = {
+        "clean": {"y_true": y_true_c, "y_pred": y_pred_c}
+    }
 
     results: Dict[str, Any] = {
         "checkpoint_dir": str(ckpt_dir),
@@ -333,6 +339,7 @@ def main() -> None:
                     use_adv_view=False,
                     use_precomputed_adv=True,
                     normalizer=normalizer,
+                    use_word_seg=use_word_seg,
                 )
                 adv_loader = DataLoader(adv_ds, batch_size=args.batch_size, shuffle=False, collate_fn=collator)
 
@@ -344,6 +351,7 @@ def main() -> None:
                     need_word_scores=need_scores,
                     word_agg=word_agg,
                 )
+                predictions_dump[split_key] = {"y_true": y_true_a, "y_pred": y_pred_a}
                 cls_m = compute_classification_metrics(y_true_a, y_pred_a)
                 drop_m = compute_robustness_drop(clean_f1, cls_m["macro_f1"])
                 benign_m = compute_benign_adversarial_metrics(
@@ -386,6 +394,11 @@ def main() -> None:
     with open(out_json, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2, ensure_ascii=False)
     print(f"\nSaved full evaluation report -> {out_json}")
+
+    pred_json = out_json.with_name(out_json.stem + "_predictions.json")
+    with open(pred_json, "w", encoding="utf-8") as f:
+        json.dump(predictions_dump, f, ensure_ascii=False)
+    print(f"Saved paired predictions -> {pred_json}")
 
 
 if __name__ == "__main__":

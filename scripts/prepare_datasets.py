@@ -192,6 +192,7 @@ def build_fixed_adversarial_tests(
     adv_dir: Path,
     severities: List[int],
     base_seed: int = 42,
+    profile: str = "test",
 ) -> None:
     if not test_jsonl.exists():
         print(f"Skipping adv test build: {test_jsonl} not found.")
@@ -200,11 +201,11 @@ def build_fixed_adversarial_tests(
     with open(test_jsonl, "r", encoding="utf-8") as fin:
         clean_rows = [json.loads(line) for line in fin if line.strip()]
 
-    print(f"Generating fixed adversarial test splits for {dataset_name} ({len(clean_rows)} samples)...")
+    print(f"Generating fixed adversarial test splits for {dataset_name} ({len(clean_rows)} samples, profile={profile})...")
     for m_idx, method in enumerate(ViAdversarialTransformer.METHODS):
         for sev in severities:
             seed = base_seed + m_idx * 10 + sev
-            transformer = ViAdversarialTransformer(seed=seed)
+            transformer = ViAdversarialTransformer(seed=seed, profile=profile)
             out_path = adv_dir / f"{dataset_name}_test_{method}_s{sev}.jsonl"
             adv_records: List[Dict[str, Any]] = []
 
@@ -242,6 +243,7 @@ def main() -> None:
     parser.add_argument("--local_dir", type=str, default=None, help="Optional folder with local CSVs (for 1 dataset).")
     parser.add_argument("--build_adv_tests", action="store_true", help="Pre-generate fixed adv test splits.")
     parser.add_argument("--severities", nargs="+", type=int, default=[1, 2, 3])
+    parser.add_argument("--profile", type=str, default="test", choices=["all", "train", "test"])
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -258,6 +260,7 @@ def main() -> None:
                 adv_dir=adv_dir,
                 severities=args.severities,
                 base_seed=args.seed,
+                profile=args.profile,
             )
 
 

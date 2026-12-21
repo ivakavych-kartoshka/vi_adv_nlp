@@ -95,6 +95,8 @@ def main() -> None:
 
     # Unseen-transformation holdout (RQ2) & quick dry-run caps
     parser.add_argument("--holdout_transform", type=str, default=None, choices=list(ViAdversarialTransformer.METHODS))
+    parser.add_argument("--transform_profile", type=str, default="train", choices=["all", "train", "test"])
+    parser.add_argument("--use_word_seg", action="store_true")
     parser.add_argument("--max_train_samples", type=int, default=None)
     parser.add_argument("--max_dev_samples", type=int, default=None)
     args = parser.parse_args()
@@ -134,6 +136,8 @@ def main() -> None:
         severities=(1, 2, 3),
         normalizer=normalizer,
         seed=args.seed,
+        transform_profile=args.transform_profile,
+        use_word_seg=args.use_word_seg,
     )
     dev_clean_ds = ViAdvDataset(
         dev_records,
@@ -143,11 +147,12 @@ def main() -> None:
         use_adv_view=False,
         normalizer=normalizer,
         seed=args.seed,
+        use_word_seg=args.use_word_seg,
     )
     # Fixed dev adversarial set (compound_attack s=2) for checkpoint selection under robust modes
     dev_adv_ds: Optional[ViAdvDataset] = None
     if use_adv_view:
-        dev_t = ViAdversarialTransformer(seed=args.seed + 999)
+        dev_t = ViAdversarialTransformer(seed=args.seed + 999, profile="test")
         dev_adv_records = []
         for r in dev_records:
             res = dev_t.transform_aligned(r["text"], r.get("evidence", []), method="compound_attack", severity=2)
@@ -164,6 +169,7 @@ def main() -> None:
             use_adv_view=False,
             use_precomputed_adv=True,
             seed=args.seed,
+            use_word_seg=args.use_word_seg,
         )
 
     train_loader = DataLoader(

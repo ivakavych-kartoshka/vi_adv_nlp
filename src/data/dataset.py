@@ -16,6 +16,15 @@ from src.models.evidence_robust_model import encode_words_with_alignment
 from src.transforms.vi_adversarial import ViAdversarialTransformer, locate_evidence_word_mask
 
 
+def segment_vietnamese_words(text: str) -> List[str]:
+    try:
+        from pyvi import ViTokenizer
+
+        return ViTokenizer.tokenize(text).split()
+    except ImportError as exc:
+        raise ImportError("Install pyvi (`pip install pyvi`) to enable --use_word_seg.") from exc
+
+
 def load_jsonl(path: str | Path) -> List[Dict[str, Any]]:
     records: List[Dict[str, Any]] = []
     with open(path, "r", encoding="utf-8") as fin:
@@ -57,6 +66,8 @@ class ViAdvDataset(Dataset):
         severities: Sequence[int] = (1, 2, 3),
         normalizer: Optional[BaseTextNormalizer] = None,
         seed: int = 42,
+        transform_profile: str = "all",
+        use_word_seg: bool = False,
     ) -> None:
         self.records = records
         self.tokenizer = tokenizer
@@ -67,8 +78,9 @@ class ViAdvDataset(Dataset):
         self.allowed_transforms = list(allowed_transforms or ViAdversarialTransformer.METHODS)
         self.severities = list(severities)
         self.normalizer = normalizer
+        self.use_word_seg = use_word_seg
         self.rng = random.Random(seed)
-        self.transformer = ViAdversarialTransformer(seed=seed)
+        self.transformer = ViAdversarialTransformer(seed=seed, profile=transform_profile)
 
     def __len__(self) -> int:
         return len(self.records)
@@ -113,6 +125,10 @@ class ViAdvDataset(Dataset):
             adv_words = clean_words
             gold_mask = locate_evidence_word_mask(clean_words, evidence_spans)
             has_gold = any(gold_mask)
+
+        if self.use_word_seg:
+            clean_words = segment_vietnamese_words(" ".join(clean_words)) or ["."]
+            adv_words = clean_words if (adv_words is clean_words) else (segment_vietnamese_words(" ".join(adv_words)) or ["."])
 
         enc_clean = encode_words_with_alignment(self.tokenizer, clean_words, max_length=self.max_length)
         enc_adv = (

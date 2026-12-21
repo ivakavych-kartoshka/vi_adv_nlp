@@ -1,5 +1,5 @@
 """ViAdv-Transform Suite: Systematic Vietnamese Adversarial Linguistic Transformations
-with exact word-level alignment and unbiased context perturbation.
+with exact word-level alignment and strictly disjoint Train/Test perturbation profiles.
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
 
-# Vietnamese vowel tone groups for controlled diacritic swapping
+# Vietnamese vowel tone groups: index 0=ngang, 1=huyền, 2=sắc, 3=hỏi, 4=ngã, 5=nặng
 TONE_GROUPS: List[str] = [
     "aàáảãạ",
     "ăằắẳẵặ",
@@ -33,129 +33,135 @@ for _grp in TONE_GROUPS:
         CHAR_TO_GROUP[_ch] = _grp
         CHAR_TO_GROUP[_ch.upper()] = _grp.upper()
 
-# Expanded Vietnamese social-media teencode & phonetic lexicon (both benign & toxic vocabulary)
+# Every word has >= 2 distinct variants so even/odd slicing creates strictly disjoint train/test lexicons
 TEENCODE_MAP: Dict[str, List[str]] = {
     # Common function words & everyday benign chat
-    "không": ["ko", "k", "khum", "hk", "k0", "khong", "hem"],
-    "được": ["đc", "dc", "dk", "đk", "duoc"],
-    "biết": ["bít", "bit", "bik", "biet"],
-    "gì": ["j", "gi", "zì", "zi", "ji"],
-    "người": ["ng", "ngta", "nguoi", "ngừi"],
-    "vậy": ["z", "v", "vay", "zậy", "vị"],
-    "quá": ["wa", "wá", "qá", "qua"],
-    "thật": ["thiệc", "that", "thiệt", "thẹt"],
-    "nhiều": ["nhìu", "nhiu", "nhieu"],
-    "muốn": ["mún", "mun", "muon"],
-    "luôn": ["lun", "luon", "lunn"],
+    "không": ["ko", "khum", "k", "hk", "k0", "hem"],
+    "được": ["đc", "dk", "dc", "đk"],
+    "biết": ["bít", "bik", "bit", "biet"],
+    "gì": ["j", "zì", "zi", "ji"],
+    "người": ["ng", "ngta", "ngừi", "nguoi"],
+    "vậy": ["z", "v", "zậy", "vị"],
+    "quá": ["wa", "qá", "wá", "qua"],
+    "thật": ["thiệc", "thiệt", "thẹt", "that"],
+    "nhiều": ["nhìu", "nhiu"],
+    "muốn": ["mún", "mun"],
+    "luôn": ["lun", "lunn"],
     "rồi": ["r", "rùi", "rui", "roi"],
-    "với": ["vs", "v", "voi", "vứi"],
-    "nhưng": ["nhg", "nhug", "nhung", "nhma"],
-    "như": ["nhu", "nhuw", "nư"],
-    "cũng": ["cx", "cug", "cung", "cũm"],
-    "đang": ["đg", "dg", "dang"],
-    "đây": ["đêy", "day", "dey"],
-    "đó": ["đo", "do", "đóa"],
-    "này": ["nì", "nay", "nè", "nàyy"],
-    "mình": ["mk", "m", "minh", "mìn"],
-    "bạn": ["b", "bn", "ban", "bợn"],
-    "mọi": ["mng", "moi", "mọi"],
-    "nói": ["noi", "nói", "nóii"],
-    "làm": ["lm", "lam", "làm"],
-    "thấy": ["thay", "thý", "thếy"],
-    "phải": ["fải", "fai", "phai", "pải"],
-    "bây": ["h", "bay", "bây"],
-    "giờ": ["h", "gio", "zờ", "jo"],
-    "hôm": ["hm", "hom", "hôm"],
-    "nay": ["nay", "nai", "này"],
-    "thích": ["thik", "thich", "thík"],
-    "nhắn": ["nt", "nhan", "nhắn"],
-    "anh": ["a", "anh", "a2"],
-    "em": ["e", "em", "emmm"],
-    "chị": ["c", "cj", "chi"],
-    "trời": ["tr", "troi", "chời", "trùi"],
-    "tốt": ["tot", "tốt", "tôtt"],
-    "đẹp": ["dep", "đẹp", "đẹpp"],
-    "nhanh": ["nhanh", "lẹ", "nhah"],
-    "cảm": ["cam", "cảm", "cẻm"],
-    "ơn": ["on", "ơn", "ơnn"],
-    "bình": ["bt", "binh", "bìh"],
-    "thường": ["thg", "thuong", "thừơng"],
-    "chuyện": ["chiện", "chuyen", "chịn"],
-    "tiền": ["xèng", "tien", "tìn"],
-    "học": ["hok", "hoc", "họk"],
-    "trường": ["trg", "truong", "trừơng"],
-    "thầy": ["thay", "thìy", "thầy"],
-    "giảng": ["giang", "zảng", "jang"],
-    "viên": ["vien", "vinn", "viên"],
-    "sản": ["sp", "san", "sẻn"],
-    "phẩm": ["pham", "fẩm", "fầm"],
-    "giao": ["ziao", "giao", "jao"],
-    "hàng": ["hag", "hang", "hàg"],
+    "với": ["vs", "vứi", "voi", "v"],
+    "nhưng": ["nhg", "nhma", "nhug", "nhung"],
+    "như": ["nhu", "nhuw", "nư", "như"],
+    "cũng": ["cx", "cũm", "cug", "cung"],
+    "đang": ["đg", "dg"],
+    "đây": ["đêy", "dey", "day", "đâyy"],
+    "đó": ["đo", "đóa", "do", "đóo"],
+    "này": ["nì", "nè", "nay", "nàyy"],
+    "mình": ["mk", "mìn", "minh", "m"],
+    "bạn": ["bn", "bợn", "b", "ban"],
+    "mọi": ["mng", "moi"],
+    "nói": ["noi", "nóii"],
+    "làm": ["lm", "lam"],
+    "thấy": ["thay", "thý", "thếy", "thây"],
+    "phải": ["fải", "pải", "fai", "phai"],
+    "bây": ["h", "bay"],
+    "giờ": ["h", "zờ", "jo", "gio"],
+    "hôm": ["hm", "hom"],
+    "nay": ["nai", "nayy"],
+    "thích": ["thik", "thík", "thich", "thíck"],
+    "nhắn": ["nt", "nhan"],
+    "anh": ["a", "a2"],
+    "em": ["e", "emmm"],
+    "chị": ["cj", "c"],
+    "trời": ["tr", "chời", "trùi", "troi"],
+    "tốt": ["tot", "tôtt"],
+    "đẹp": ["dep", "đẹpp"],
+    "nhanh": ["lẹ", "nhah"],
+    "cảm": ["cam", "cẻm"],
+    "ơn": ["on", "ơnn"],
+    "bình": ["bt", "bìh"],
+    "thường": ["thg", "thuong"],
+    "chuyện": ["chiện", "chịn", "chuyen", "chiệnn"],
+    "tiền": ["xèng", "tìn", "tien", "tiềnn"],
+    "học": ["hok", "họk"],
+    "trường": ["trg", "truong"],
+    "thầy": ["thay", "thìy"],
+    "giảng": ["giang", "zảng", "jang", "giảg"],
+    "viên": ["vien", "vinn"],
+    "sản": ["sp", "sẻn"],
+    "phẩm": ["fẩm", "fầm", "pham", "phầm"],
+    "giao": ["ziao", "jao"],
+    "hàng": ["hag", "hàg"],
     # Pronouns & colloquial slang
-    "mày": ["m", "may", "m4y", "mài", "mèy"],
-    "tao": ["t", "t4o", "tau", "tao"],
-    "tụi": ["tui", "tụi", "bọn"],
-    "bọn": ["bon", "b0n", "bọn"],
-    "chúng": ["chug", "chung", "chúg"],
-    "nó": ["no", "n0", "nóa"],
+    "mày": ["m", "m4y", "mài", "mèy"],
+    "tao": ["t", "t4o", "tau", "taoo"],
+    "tụi": ["tui", "bọn"],
+    "bọn": ["bon", "b0n"],
+    "chúng": ["chug", "chúg"],
+    "nó": ["no", "n0", "nóa", "nóo"],
     # Moderation / toxic / offensive evasion lexicon
-    "ngu": ["ng00", "ng.u", "n.g.u", "ngu~", "nguuu", "ng_u"],
-    "chết": ["chjt", "ch3t", "chet", "ch.ết", "ch*t", "ch33t"],
-    "rác": ["rac", "r4c", "r.á.c", "r@c", "r_á_c"],
-    "rưởi": ["ruoi", "rưởi", "r.ư.ở.i", "ru0i"],
-    "lừa": ["lua", "l.ừ.a", "l*a", "lừ4"],
-    "đảo": ["dao", "đ.ả.o", "d4o", "đ4o"],
-    "chửi": ["chui", "ch.ử.i", "ch*i", "chưi"],
-    "đồ": ["do", "đ.ồ", "d0", "đ0"],
-    "cút": ["cut", "c.ú.t", "c*t", "kút", "kut"],
-    "điên": ["dien", "đ.i.ê.n", "d1en", "đ1ên"],
-    "khùng": ["khung", "kh.ù.n.g", "k.h.u.n.g", "khùg"],
-    "chó": ["cho", "ch0", "ch.ó", "ch*", "c.h.o"],
-    "súc": ["suc", "s.ú.c", "s*c", "5uc"],
-    "vật": ["vat", "v.ậ.t", "v4t", "v*t"],
-    "bẩn": ["ban", "b.ẩ.n", "b4n", "b*n"],
-    "thối": ["thoi", "th0i", "th.ố.i"],
-    "hãm": ["ham", "h4m", "h.ã.m"],
-    "ghét": ["ghet", "gh3t", "gh.é.t"],
+    "ngu": ["ng00", "n.g.u", "nguuu", "ng_u", "ngu~", "n-g-u"],
+    "chết": ["chjt", "ch3t", "ch.ết", "ch*t", "ch33t", "chet"],
+    "rác": ["r4c", "r@c", "r.á.c", "r_á_c", "rac", "r-á-c"],
+    "rưởi": ["ruoi", "ru0i", "r.ư.ở.i", "r-ư-ở-i"],
+    "lừa": ["lua", "l*a", "l.ừ.a", "lừ4"],
+    "đảo": ["dao", "d4o", "đ.ả.o", "đ4o"],
+    "chửi": ["chui", "ch*i", "ch.ử.i", "chưi"],
+    "đồ": ["do", "d0", "đ.ồ", "đ0"],
+    "cút": ["cut", "c*t", "c.ú.t", "kut"],
+    "điên": ["dien", "d1en", "đ.i.ê.n", "đ1ên"],
+    "khùng": ["khung", "khùg", "kh.ù.n.g", "k-h-u-n-g"],
+    "chó": ["cho", "ch0", "ch.ó", "ch*"],
+    "súc": ["suc", "5uc", "s.ú.c", "s*c"],
+    "vật": ["vat", "v4t", "v.ậ.t", "v*t"],
+    "bẩn": ["ban", "b4n", "b.ẩ.n", "b*n"],
+    "thối": ["thoi", "th0i", "th.ố.i", "th*i"],
+    "hãm": ["ham", "h4m", "h.ã.m", "h@m"],
+    "ghét": ["ghet", "gh3t", "gh.é.t", "gh*t"],
     "khốn": ["khon", "kh0n", "kh.ố.n", "kh*n"],
-    "nạn": ["nan", "n4n", "n.ạ.n"],
-    "đánh": ["danh", "d4nh", "đ.á.n.h"],
-    "giết": ["giet", "g1et", "gi.ế.t", "ziet", "jiet"],
-    "cướp": ["cuop", "c.ư.ớ.p", "cu0p"],
-    "tệ": ["te", "t3", "t.ệ"],
-    "chán": ["chan", "ch4n", "ch.á.n"],
-    "nhảm": ["nham", "nh4m", "nh.ả.m"],
-    "xàm": ["xam", "x4m", "x.à.m"],
-    "dốt": ["dot", "d0t", "d.ố.t", "zốt"],
-    "bố": ["bo", "b0", "b.ố"],
-    "láo": ["lao", "l4o", "l.á.o"],
-    "mất": ["mat", "m4t", "m.ấ.t"],
+    "nạn": ["nan", "n4n", "n.ạ.n", "n@n"],
+    "đánh": ["danh", "d4nh", "đ.á.n.h", "đ@nh"],
+    "giết": ["giet", "g1et", "ziet", "jiet"],
+    "cướp": ["cuop", "cu0p", "c.ư.ớ.p", "c*ớp"],
+    "tệ": ["te", "t3", "t.ệ", "t*e"],
+    "chán": ["chan", "ch4n", "ch.á.n", "ch@n"],
+    "nhảm": ["nham", "nh4m", "nh.ả.m", "nh@m"],
+    "xàm": ["xam", "x4m", "x.à.m", "x@m"],
+    "dốt": ["dot", "d0t", "zốt", "d.ố.t"],
+    "bố": ["bo", "b0", "b.ố", "b*ố"],
+    "láo": ["lao", "l4o", "l.á.o", "l@o"],
+    "mất": ["mat", "m4t", "m.ấ.t", "m@t"],
     "dạy": ["day", "d4y", "zạy", "d.ạ.y"],
 }
 
-# Rule-based Vietnamese phonetic onset/coda substitutions (generalizes beyond static lexicon)
-PHONETIC_ONSET_RULES: List[Tuple[str, str]] = [
+# Disjoint phonetic onset rules between train and test profiles
+PHONETIC_ONSET_RULES_TRAIN: List[Tuple[str, str]] = [
     ("ph", "f"),
     ("qu", "w"),
     ("gi", "z"),
+    ("kh", "k"),
+    ("nh", "ny"),
+]
+PHONETIC_ONSET_RULES_TEST: List[Tuple[str, str]] = [
     ("tr", "ch"),
     ("ngh", "ng"),
-    ("kh", "k"),
     ("th", "t"),
-    ("nh", "ny"),
     ("d", "z"),
+    ("c", "k"),
 ]
 
-LEET_MAP: Dict[str, str] = {
-    "a": "4",
-    "e": "3",
-    "i": "1",
-    "o": "0",
-    "s": "5",
-    "t": "7",
-}
+# Disjoint leetspeak & obfuscation separator sets between train and test profiles
+LEET_MAP_TRAIN: Dict[str, str] = {"a": "4", "e": "3", "o": "0"}
+LEET_MAP_TEST: Dict[str, str] = {"a": "@", "i": "1", "s": "5", "t": "7"}
+LEET_MAP_ALL: Dict[str, str] = {"a": "4", "e": "3", "i": "1", "o": "0", "s": "5", "t": "7"}
 
-OBFUSCATION_SEPARATORS: List[str] = [".", "_", "-", "*"]
+SEPARATORS_TRAIN: List[str] = [".", "_"]
+SEPARATORS_TEST: List[str] = ["-", "*", "/"]
+SEPARATORS_ALL: List[str] = [".", "_", "-", "*"]
+
+# Disjoint target tone indices inside 6-char TONE_GROUPS
+TONE_TARGETS_TRAIN = (1, 2, 5)  # huyền, sắc, nặng
+TONE_TARGETS_TEST = (0, 3, 4)   # ngang, hỏi, ngã
+TONE_TARGETS_ALL = (0, 1, 2, 3, 4, 5)
 
 _WORD_PUNCT_RE = re.compile(r"^([^\w]*)(\w+)([^\w]*)$", flags=re.UNICODE)
 
@@ -182,7 +188,6 @@ def locate_evidence_word_mask(words: List[str], evidence_spans: List[str]) -> Li
         return mask
 
     norm_words = [_split_outer_punct(w)[1].lower() for w in words]
-
     for span in evidence_spans:
         span_parts = [_split_outer_punct(p)[1].lower() for p in span.strip().split() if p.strip()]
         if not span_parts:
@@ -201,7 +206,6 @@ class TransformResult:
     adv_text: str
     clean_words: List[str]
     adv_words: List[str]
-    # 1-to-1 word alignment (each clean word idx i maps to adv word idx i; list allows future 1-to-many)
     word_alignment: List[List[int]]
     clean_evidence_mask: List[int]
     adv_evidence_mask: List[int]
@@ -212,7 +216,7 @@ class TransformResult:
 
 class ViAdversarialTransformer:
     """Generates controlled Vietnamese adversarial linguistic transformations with
-    exact word-level alignment across all 5 attack families.
+    exact word-level alignment and optional disjoint train/test perturbation splits.
     """
 
     METHODS = (
@@ -223,10 +227,30 @@ class ViAdversarialTransformer:
         "compound_attack",
     )
 
-    def __init__(self, seed: int = 42) -> None:
+    def __init__(self, seed: int = 42, profile: str = "all") -> None:
+        if profile not in ("all", "train", "test"):
+            raise ValueError(f"profile must be 'all', 'train', or 'test', got '{profile}'")
         self.rng = random.Random(seed)
+        self.profile = profile
 
-    # --- Token-level primitive perturbations (guaranteeing 1-word -> 1-word alignment) ---
+        if profile == "train":
+            self.teencode_map = {k: v[0::2] for k, v in TEENCODE_MAP.items()}
+            self.phonetic_rules = PHONETIC_ONSET_RULES_TRAIN
+            self.leet_map = LEET_MAP_TRAIN
+            self.separators = SEPARATORS_TRAIN
+            self.tone_targets = TONE_TARGETS_TRAIN
+        elif profile == "test":
+            self.teencode_map = {k: (v[1::2] if len(v) > 1 else v) for k, v in TEENCODE_MAP.items()}
+            self.phonetic_rules = PHONETIC_ONSET_RULES_TEST
+            self.leet_map = LEET_MAP_TEST
+            self.separators = SEPARATORS_TEST
+            self.tone_targets = TONE_TARGETS_TEST
+        else:
+            self.teencode_map = TEENCODE_MAP
+            self.phonetic_rules = PHONETIC_ONSET_RULES_TRAIN + PHONETIC_ONSET_RULES_TEST
+            self.leet_map = LEET_MAP_ALL
+            self.separators = SEPARATORS_ALL
+            self.tone_targets = TONE_TARGETS_ALL
 
     def _drop_word_diacritics(self, word: str, prob: float) -> str:
         if self.rng.random() < prob:
@@ -237,7 +261,8 @@ class ViAdversarialTransformer:
         chars = list(word)
         for idx, ch in enumerate(chars):
             if ch in CHAR_TO_GROUP and self.rng.random() < char_prob:
-                alts = [c for c in CHAR_TO_GROUP[ch] if c != ch]
+                grp = CHAR_TO_GROUP[ch]
+                alts = [grp[t_idx] for t_idx in self.tone_targets if t_idx < len(grp) and grp[t_idx] != ch]
                 if alts:
                     chars[idx] = self.rng.choice(alts)
         return "".join(chars)
@@ -247,11 +272,10 @@ class ViAdversarialTransformer:
             return word
         pre, core, suf = _split_outer_punct(word)
         low = core.lower()
-        if low in TEENCODE_MAP:
-            rep = self.rng.choice(TEENCODE_MAP[low])
+        if low in self.teencode_map:
+            rep = self.rng.choice(self.teencode_map[low])
             return f"{pre}{rep}{suf}"
-        # Fallback: rule-based Vietnamese phonetic onset substitution
-        for src_onset, tgt_onset in PHONETIC_ONSET_RULES:
+        for src_onset, tgt_onset in self.phonetic_rules:
             if low.startswith(src_onset) and len(low) > len(src_onset) + 1:
                 if self.rng.random() < 0.45:
                     rep = tgt_onset + low[len(src_onset) :]
@@ -268,39 +292,28 @@ class ViAdversarialTransformer:
         mode = self.rng.choice(modes)
 
         if mode == "sep" and len(core) >= 3:
-            sep = self.rng.choice(OBFUSCATION_SEPARATORS if severity >= 2 else ["."])
+            sep = self.rng.choice(self.separators if severity >= 2 else [self.separators[0]])
             return f"{pre}{sep.join(list(core))}{suf}"
 
         if mode == "leet":
             base = strip_vietnamese_diacritics(core)
-            mapped = "".join(LEET_MAP.get(c.lower(), c) for c in base)
+            mapped = "".join(self.leet_map.get(c.lower(), c) for c in base)
             return f"{pre}{mapped}{suf}"
 
-        # Controlled character elongation (e.g., ngu -> nguuu)
         if core:
             return f"{pre}{core}{core[-1] * self.rng.randint(1, 2)}{suf}"
         return word
 
     def _transform_word(self, word: str, method: str, severity: int) -> str:
-        # Severity scales perturbation intensity smoothly across s in {1, 2, 3}
         s = max(1, min(3, int(severity)))
-
         if method == "diacritic_drop":
-            p = {1: 0.40, 2: 0.70, 3: 0.95}[s]
-            return self._drop_word_diacritics(word, prob=p)
-
+            return self._drop_word_diacritics(word, prob={1: 0.40, 2: 0.70, 3: 0.95}[s])
         if method == "diacritic_swap":
-            p = {1: 0.25, 2: 0.45, 3: 0.75}[s]
-            return self._swap_word_diacritics(word, char_prob=p)
-
+            return self._swap_word_diacritics(word, char_prob={1: 0.25, 2: 0.45, 3: 0.75}[s])
         if method == "teencode_phonetic":
-            p = {1: 0.45, 2: 0.75, 3: 0.95}[s]
-            return self._teencode_phonetic_word(word, prob=p)
-
+            return self._teencode_phonetic_word(word, prob={1: 0.45, 2: 0.75, 3: 0.95}[s])
         if method == "obfuscation_leetspeak":
-            p = {1: 0.25, 2: 0.45, 3: 0.70}[s]
-            return self._obfuscate_word(word, prob=p, severity=s)
-
+            return self._obfuscate_word(word, prob={1: 0.25, 2: 0.45, 3: 0.70}[s], severity=s)
         if method == "compound_attack":
             if s == 1:
                 w = self._teencode_phonetic_word(word, prob=0.55)
@@ -309,14 +322,10 @@ class ViAdversarialTransformer:
                 w = self._teencode_phonetic_word(word, prob=0.75)
                 w = self._drop_word_diacritics(w, prob=0.55)
                 return self._obfuscate_word(w, prob=0.30, severity=2)
-            # s == 3 (severe multi-layer)
             w = self._teencode_phonetic_word(word, prob=0.90)
             w = self._swap_word_diacritics(w, char_prob=0.35)
             return self._obfuscate_word(w, prob=0.50, severity=3)
-
         raise ValueError(f"Unknown transformation method: {method}")
-
-    # --- Public API ---
 
     def transform_aligned(
         self,
@@ -325,9 +334,6 @@ class ViAdversarialTransformer:
         method: str = "compound_attack",
         severity: int = 2,
     ) -> TransformResult:
-        """Transform ALL words (both evidence and benign context) while preserving
-        exact word-level alignment for evidence-grounded training & evaluation.
-        """
         clean_words = text.split()
         evid_spans = evidence_spans or []
         clean_mask = locate_evidence_word_mask(clean_words, evid_spans)
@@ -335,9 +341,7 @@ class ViAdversarialTransformer:
         adv_words: List[str] = []
         word_alignment: List[List[int]] = []
         for idx, word in enumerate(clean_words):
-            adv_w = self._transform_word(word, method=method, severity=severity)
-            # Guarantee no accidental whitespace splitting breaks 1-to-1 alignment
-            adv_w = adv_w.replace(" ", "_")
+            adv_w = self._transform_word(word, method=method, severity=severity).replace(" ", "_")
             adv_words.append(adv_w)
             word_alignment.append([idx])
 
