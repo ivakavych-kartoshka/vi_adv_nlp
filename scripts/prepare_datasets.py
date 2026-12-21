@@ -118,6 +118,35 @@ def _load_from_local_csv(local_dir: Path, dataset_name: str) -> Dict[str, List[D
     return splits
 
 
+def _load_uit_vsfc_direct() -> Dict[str, List[Dict[str, Any]]]:
+    """Direct loader for UIT-VSFC when `datasets` disables dataset scripts."""
+    import urllib.request
+
+    urls = {
+        "train": (
+            "https://drive.google.com/uc?id=1nzak5OkrheRV1ltOGCXkT671bmjODLhP&export=download",
+            "https://drive.google.com/uc?id=1ye-gOZIBqXdKOoi_YxvpT6FeRNmViPPv&export=download",
+        ),
+        "validation": (
+            "https://drive.google.com/uc?id=1sMJSR3oRfPc3fe1gK-V3W5F24tov_517&export=download",
+            "https://drive.google.com/uc?id=1GiY1AOp41dLXIIkgES4422AuDwmbUseL&export=download",
+        ),
+        "test": (
+            "https://drive.google.com/uc?id=1aNMOeZZbNwSRkjyCWAGtNCMa3YrshR-n&export=download",
+            "https://drive.google.com/uc?id=1vkQS5gI0is4ACU58-AbWusnemw7KZNfO&export=download",
+        ),
+    }
+    splits: Dict[str, List[Dict[str, Any]]] = {}
+    for split_name, (sent_url, label_url) in urls.items():
+        sents = urllib.request.urlopen(sent_url, timeout=30).read().decode("utf-8").splitlines()
+        labels = urllib.request.urlopen(label_url, timeout=30).read().decode("utf-8").splitlines()
+        splits[split_name] = [
+            {"sentence": s, "sentiment": l}
+            for s, l in zip(sents, labels)
+        ]
+    return splits
+
+
 def prepare_one_dataset(
     dataset_name: str,
     out_dir: Path,
@@ -133,8 +162,15 @@ def prepare_one_dataset(
     else:
         repo_id = spec["hf_repo"]
         print(f"Loading from HuggingFace: {repo_id}")
-        ds = load_dataset(repo_id)
-        raw_splits = {k: ds[k] for k in ds.keys()}
+        try:
+            ds = load_dataset(repo_id)
+            raw_splits = {k: ds[k] for k in ds.keys()}
+        except RuntimeError as exc:
+            if dataset_name == "uit_vsfc" and "Dataset scripts are no longer supported" in str(exc):
+                print("Dataset script unsupported in datasets>=4; falling back to direct UIT-VSFC download...")
+                raw_splits = _load_uit_vsfc_direct()
+            else:
+                raise
 
     test_out_path = out_dir / f"{dataset_name}_test.jsonl"
     for raw_split, rows in raw_splits.items():
