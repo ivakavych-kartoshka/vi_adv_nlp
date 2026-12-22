@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -20,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.baselines.text_normalizer import ClassicalVietnameseNormalizer
-from src.data.dataset import ViAdvCollator, ViAdvDataset, load_jsonl
+from src.data.dataset import ViAdvCollator, ViAdvDataset, load_jsonl, segment_vietnamese_words
 from src.eval.metrics import (
     compute_benign_adversarial_metrics,
     compute_classification_metrics,
@@ -289,23 +290,74 @@ def main() -> None:
             device=device, max_length=max_length, max_samples=args.faithfulness_samples,
         )
 
-    # 2. Measure Inference Latency
+    # 2. Measure Inference Latency (GPU forward + End-to-End CPU RuleNorm/Tokenization + GPU forward)
     if args.measure_latency:
         sample_batches = [b for idx, b in enumerate(clean_loader) if idx < 4]
         n_lat_samples = sum(len(b["labels"]) for b in sample_batches)
+        lat_raw_texts = [r["text"] for r in clean_records[:n_lat_samples]]
 
         @torch.no_grad()
-        def _run_infer() -> None:
+        def _run_infer_model_only() -> None:
             for b in sample_batches:
                 model(b["input_ids_clean"].to(device), b["attention_mask_clean"].to(device))
 
-        results["latency"] = measure_inference_latency(
-            _run_infer,
+        model_lat = measure_inference_latency(
+            _run_infer_model_only,
             num_samples=n_lat_samples,
             warmup_runs=2,
             timed_runs=5,
             use_cuda=(device.type == "cuda"),
         )
+
+        norm_ms_per_sample = 0.0
+        if normalizer is not None and lat_raw_texts:
+            for _ in range(2):
+                _ = [normalizer.normalize(t) for t in lat_raw_texts]
+            t_norm0 = time.perf_counter()
+            for _ in range(5):
+                _ = [normalizer.normalize(t) for t in lat_raw_texts]
+            norm_elapsed = time.perf_counter() - t_norm0
+            norm_ms_per_sample = (norm_elapsed / max(len(lat_raw_texts) * 5, 1)) * 1000.0
+
+        @torch.no_grad()
+        def _run_infer_e2e() -> None:
+            for start in range(0, len(lat_raw_texts), args.batch_size):
+                chunk_texts = lat_raw_texts[start : start + args.batch_size]
+                if normalizer is not None:
+                    chunk_texts = [normalizer.normalize(t) for t in chunk_texts]
+                word_lists = [
+                    (segment_vietnamese_words(t) if use_word_seg else t.split()) or ["."]
+                    for t in chunk_texts
+                ]
+                encs = [encode_words_with_alignment(tokenizer, w, max_length=max_length) for w in word_lists]
+                pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else 0
+                max_len = max(len(e["input_ids"]) for e in encs)
+                ids = torch.tensor(
+                    [e["input_ids"] + [pad_id] * (max_len - len(e["input_ids"])) for e in encs],
+                    dtype=torch.long,
+                    device=device,
+                )
+                mask = torch.tensor(
+                    [e["attention_mask"] + [0] * (max_len - len(e["attention_mask"])) for e in encs],
+                    dtype=torch.long,
+                    device=device,
+                )
+                model(ids, mask)
+
+        e2e_lat = measure_inference_latency(
+            _run_infer_e2e,
+            num_samples=len(lat_raw_texts),
+            warmup_runs=2,
+            timed_runs=5,
+            use_cuda=(device.type == "cuda"),
+        )
+        results["latency"] = {
+            **model_lat,
+            "model_ms_per_sample": model_lat["ms_per_sample"],
+            "norm_ms_per_sample": round(norm_ms_per_sample, 4),
+            "end_to_end_ms_per_sample": round(e2e_lat["ms_per_sample"], 4),
+            "end_to_end_samples_per_sec": round(e2e_lat["samples_per_sec"], 2),
+        }
 
     # 3. Evaluate Fixed Adversarial Splits
     print(f"\n=== Evaluation Summary ({mode} | norm={use_norm} | {backbone}) ===")
@@ -326,7 +378,11 @@ def main() -> None:
                 split_key = f"{method}_s{sev}"
                 adv_path = adv_dir / f"{args.dataset_name}_test_{split_key}.jsonl"
                 if not adv_path.exists():
-                    continue
+                    gold_alt = adv_dir / f"{args.dataset_name}_gold_test_{split_key}.jsonl"
+                    if gold_alt.exists():
+                        adv_path = gold_alt
+                    else:
+                        continue
                 adv_records = load_jsonl(adv_path)
                 if args.max_test_samples:
                     adv_records = adv_records[: args.max_test_samples]

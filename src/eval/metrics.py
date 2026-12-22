@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 from typing import Callable, Dict, List, Sequence, Tuple
 
@@ -92,10 +93,21 @@ def compute_benign_adversarial_metrics(
     }
 
 
+_OUTER_PUNCT_STRIP_RE = re.compile(r"^[^\w]+|[^\w]+$", flags=re.UNICODE)
+
+
+def _normalize_iou_tokens(spans: List[str]) -> set:
+    toks = set()
+    for raw_tok in " ".join(spans).lower().split():
+        cleaned = _OUTER_PUNCT_STRIP_RE.sub("", raw_tok)
+        toks.add(cleaned if cleaned else raw_tok)
+    return toks
+
+
 def compute_evidence_iou(gold_spans: List[str], pred_spans: List[str]) -> float:
     """Token-level IoU between ground-truth evidence spans and predicted rationale spans."""
-    gold_toks = set(" ".join(gold_spans).lower().split())
-    pred_toks = set(" ".join(pred_spans).lower().split())
+    gold_toks = _normalize_iou_tokens(gold_spans)
+    pred_toks = _normalize_iou_tokens(pred_spans)
     if not gold_toks and not pred_toks:
         return 1.0
     union = gold_toks | pred_toks

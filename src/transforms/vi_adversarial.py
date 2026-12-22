@@ -8,7 +8,7 @@ import random
 import re
 import unicodedata
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 
 # Vietnamese vowel tone groups: index 0=ngang, 1=huyền, 2=sắc, 3=hỏi, 4=ngã, 5=nặng
@@ -245,11 +245,17 @@ class ViAdversarialTransformer:
         "compound_attack",
     )
 
-    def __init__(self, seed: int = 42, profile: str = "all") -> None:
+    def __init__(
+        self,
+        seed: int = 42,
+        profile: str = "all",
+        excluded_transforms: Optional[Sequence[str]] = None,
+    ) -> None:
         if profile not in ("all", "train", "test"):
             raise ValueError(f"profile must be 'all', 'train', or 'test', got '{profile}'")
         self.rng = random.Random(seed)
         self.profile = profile
+        self.excluded_transforms = set(excluded_transforms or ())
 
         if profile == "train":
             self.teencode_map = {k: v[0::2] for k, v in TEENCODE_MAP.items()}
@@ -323,6 +329,8 @@ class ViAdversarialTransformer:
         return word
 
     def _transform_word(self, word: str, method: str, severity: int) -> str:
+        if method in self.excluded_transforms:
+            raise ValueError(f"Transformation '{method}' is excluded by strict holdout.")
         s = max(1, min(3, int(severity)))
         if method == "diacritic_drop":
             return self._drop_word_diacritics(word, prob={1: 0.40, 2: 0.70, 3: 0.95}[s])
@@ -333,16 +341,28 @@ class ViAdversarialTransformer:
         if method == "obfuscation_leetspeak":
             return self._obfuscate_word(word, prob={1: 0.25, 2: 0.45, 3: 0.70}[s], severity=s)
         if method == "compound_attack":
+            w = word
             if s == 1:
-                w = self._teencode_phonetic_word(word, prob=0.55)
-                return self._drop_word_diacritics(w, prob=0.35)
+                if "teencode_phonetic" not in self.excluded_transforms:
+                    w = self._teencode_phonetic_word(w, prob=0.55)
+                if "diacritic_drop" not in self.excluded_transforms:
+                    w = self._drop_word_diacritics(w, prob=0.35)
+                return w
             if s == 2:
-                w = self._teencode_phonetic_word(word, prob=0.75)
-                w = self._drop_word_diacritics(w, prob=0.55)
-                return self._obfuscate_word(w, prob=0.30, severity=2)
-            w = self._teencode_phonetic_word(word, prob=0.90)
-            w = self._swap_word_diacritics(w, char_prob=0.35)
-            return self._obfuscate_word(w, prob=0.50, severity=3)
+                if "teencode_phonetic" not in self.excluded_transforms:
+                    w = self._teencode_phonetic_word(w, prob=0.75)
+                if "diacritic_drop" not in self.excluded_transforms:
+                    w = self._drop_word_diacritics(w, prob=0.55)
+                if "obfuscation_leetspeak" not in self.excluded_transforms:
+                    w = self._obfuscate_word(w, prob=0.30, severity=2)
+                return w
+            if "teencode_phonetic" not in self.excluded_transforms:
+                w = self._teencode_phonetic_word(w, prob=0.90)
+            if "diacritic_swap" not in self.excluded_transforms:
+                w = self._swap_word_diacritics(w, char_prob=0.35)
+            if "obfuscation_leetspeak" not in self.excluded_transforms:
+                w = self._obfuscate_word(w, prob=0.50, severity=3)
+            return w
         raise ValueError(f"Unknown transformation method: {method}")
 
     def transform_aligned(

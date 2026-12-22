@@ -396,7 +396,11 @@ def cmd_merge_pack(args: argparse.Namespace) -> None:
             adj_spans = parse_spans_cell(adj_rows[row_id].get("gold_spans", ""))
             _warn_unmatched_spans(words, adj_spans, row_id, "adjudicated_csv")
 
-        if adj_spans:
+        if lbl == 0:
+            if adj_spans or s1 or s2:
+                print(f"[WARN] Class-0 sample id={row_id} had non-empty spans; enforcing empty evidence [].")
+            final_spans = []
+        elif adj_spans:
             final_spans = adj_spans
         elif [x.lower() for x in s1] == [x.lower() for x in s2]:
             final_spans = s1
@@ -413,7 +417,12 @@ def cmd_merge_pack(args: argparse.Namespace) -> None:
         lbl = int(r["label"])
         a1_sp = parse_spans_cell(r.get("annotator1_spans", ""))
         draft_sp = parse_spans_cell(r.get("llm_draft_spans", ""))
-        final_spans = a1_sp if a1_sp else draft_sp
+        if lbl == 0:
+            if a1_sp or draft_sp:
+                print(f"[WARN] Class-0 non-IAA sample id={row_id} had non-empty spans; enforcing empty evidence [].")
+            final_spans = []
+        else:
+            final_spans = a1_sp if a1_sp else draft_sp
         _warn_unmatched_spans(words, final_spans, row_id, "non_iaa")
         gold_by_ds[ds_name].append({"id": row_id, "text": text, "label": lbl, "evidence": final_spans})
 

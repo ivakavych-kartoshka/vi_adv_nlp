@@ -43,6 +43,7 @@ def extract_row(json_path: Path, data: Dict[str, Any], runs_dir: Path) -> Dict[s
         "mode": data.get("mode", ""),
         "text_norm": data.get("apply_text_norm", False),
         "backbone": data.get("backbone", ""),
+        "n_eval": data.get("num_test_samples", ""),
         "clean_f1": round(data.get("clean", {}).get("macro_f1", 0.0) * 100, 2),
         "avg_adv_f1": round(_mean(adv_f1s) * 100, 2),
         "compound_s3_f1": round(comp_f1 * 100, 2),

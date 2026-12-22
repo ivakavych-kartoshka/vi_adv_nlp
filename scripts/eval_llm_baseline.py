@@ -289,6 +289,9 @@ def main() -> None:
         "latency": {"ms_per_sample": ms_c, "samples_per_sec": 1000.0 / max(ms_c, 1e-6)},
         "adversarial": {},
     }
+    predictions_dump: Dict[str, Dict[str, List[int]]] = {
+        "clean": {"y_true": y_true_c, "y_pred": y_pred_c}
+    }
     if has_gold:
         results["clean"]["evidence_iou"] = compute_corpus_evidence_iou(
             [r.get("evidence", []) for r in clean_records], spans_c
@@ -306,6 +309,7 @@ def main() -> None:
                 y_true_a, y_pred_a, spans_a, ms_a = run_classify_split(
                     adv_recs, "adv_text", args.dataset_name, args.few_shot, tokenizer, model, args.batch_size
                 )
+                predictions_dump[split_key] = {"y_true": y_true_a, "y_pred": y_pred_a}
                 cls_m = compute_classification_metrics(y_true_a, y_pred_a)
                 drop_m = compute_robustness_drop(clean_f1, cls_m["macro_f1"])
                 benign_m = compute_benign_adversarial_metrics(
@@ -328,6 +332,11 @@ def main() -> None:
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2, ensure_ascii=False)
     print(f"Saved LLM evaluation report -> {out_path}")
+
+    pred_path = out_path.with_name(out_path.stem + "_predictions.json")
+    with open(pred_path, "w", encoding="utf-8") as f:
+        json.dump(predictions_dump, f, ensure_ascii=False)
+    print(f"Saved LLM paired predictions -> {pred_path}")
 
 
 if __name__ == "__main__":

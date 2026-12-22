@@ -68,6 +68,7 @@ class ViAdvDataset(Dataset):
         seed: int = 42,
         transform_profile: str = "all",
         use_word_seg: bool = False,
+        excluded_transforms: Optional[Sequence[str]] = None,
     ) -> None:
         self.records = records
         self.tokenizer = tokenizer
@@ -75,12 +76,20 @@ class ViAdvDataset(Dataset):
         self.is_train = is_train
         self.use_adv_view = use_adv_view
         self.use_precomputed_adv = use_precomputed_adv
-        self.allowed_transforms = list(allowed_transforms or ViAdversarialTransformer.METHODS)
+        self.excluded_transforms = set(excluded_transforms or ())
+        base_allowed = list(allowed_transforms or ViAdversarialTransformer.METHODS)
+        self.allowed_transforms = [m for m in base_allowed if m not in self.excluded_transforms]
+        if self.use_adv_view and not self.allowed_transforms:
+            raise ValueError("allowed_transforms cannot be empty when use_adv_view=True")
         self.severities = list(severities)
         self.normalizer = normalizer
         self.use_word_seg = use_word_seg
         self.rng = random.Random(seed)
-        self.transformer = ViAdversarialTransformer(seed=seed, profile=transform_profile)
+        self.transformer = ViAdversarialTransformer(
+            seed=seed,
+            profile=transform_profile,
+            excluded_transforms=self.excluded_transforms,
+        )
 
     def __len__(self) -> int:
         return len(self.records)
