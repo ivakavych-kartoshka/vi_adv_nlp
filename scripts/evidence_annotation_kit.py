@@ -185,7 +185,7 @@ LABEL_MEANINGS: Dict[str, Dict[int, str]] = {
     },
 }
 
-GUIDELINE_ANNOTATOR2_MD = """# Hướng dẫn Gán nhãn Evidence Spans (Người chấm 2 — Chấm mù)
+GUIDELINE_ANNOTATOR2_MD = r"""# Hướng dẫn Gán nhãn Evidence Spans (Người chấm 2 — Chấm mù)
 
 Cảm ơn bạn đã hỗ trợ chấm kiểm định bằng chứng cho nghiên cứu **ViAdv-NLP**.
 Vui lòng mở file `iaa_100_annotator2.csv` và điền vào cột `annotator2_spans` theo đúng **5 quy tắc** sau:
@@ -203,8 +203,9 @@ Vui lòng mở file `iaa_100_annotator2.csv` và điền vào cột `annotator2_
 | `0: CLEAN (để trống)` | `Sản phẩm dùng tốt lắm, giao hàng nhanh.` | *(để trống)* |
 | `0: NON-TOXIC (để trống)` | `Cảm ơn bạn đã chia sẻ thông tin hữu ích.` | *(để trống)* |
 | `1: OFFENSIVE` | `Bọn này ngu quá không biết gì mà cứ nói nhiều.` | `ngu quá` |
-| `2: HATE` | `Đồ rác rưởi lừa đảo người khác rồi sẽ chết sớm thôi.` | `rác rưởi | lừa đảo | chết sớm` |
-| `1: TOXIC` | `Mày chửi tao cái gì vậy đồ ngu.` | `chửi | đồ ngu` |
+| `2: HATE` | `Đồ rác rưởi lừa đảo người khác rồi sẽ chết sớm thôi.` | `rác rưởi \| lừa đảo \| chết sớm` |
+| `1: TOXIC` | `Mày chửi tao cái gì vậy đồ ngu.` | `chửi \| đồ ngu` |
+| `1: TOXIC` *(độc hại ngầm)* | `Chính sách kiểu này không có tính răn đe, đúng là dân trí thấp.` | `không có tính răn đe \| dân trí thấp` |
 """
 
 
