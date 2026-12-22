@@ -34,6 +34,8 @@ checkpoints/
 outputs/
 logs/
 runs/
+backup_council/
+results_for_review/
 wandb/
 mlruns/
 *.pt
@@ -69,3 +71,6 @@ mlruns/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# File zip
+*.zip
