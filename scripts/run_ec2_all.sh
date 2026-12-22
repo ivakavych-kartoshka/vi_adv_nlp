@@ -165,4 +165,8 @@ tar -czf viadv_results_bundle.tar.gz \
   $(find runs -name "*.json") \
   data/adv_seq2seq_norm/*latency.json data/adv_llm_norm/*latency.json 2>/dev/null || true
 
+tar -czf viadv_core_checkpoints.tar.gz \
+  runs/vihsd/phobert_standard_s42/ runs/vihsd/phobert_adv_train_s42/ runs/vihsd/phobert_evidence_robust_s42/ \
+  runs/victsd/phobert_standard_s42/ runs/victsd/phobert_adv_train_s42/ runs/victsd/phobert_evidence_robust_s42/ 2>/dev/null || true
+
 echo "=== ALL DONE! Download viadv_results_bundle.tar.gz BEFORE terminating EC2 ==="
