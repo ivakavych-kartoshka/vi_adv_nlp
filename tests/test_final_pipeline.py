@@ -125,11 +125,11 @@ class TestViAdvFinalPipeline(unittest.TestCase):
                 }), encoding="utf-8")
                 pj.write_text(json.dumps(preds_dict), encoding="utf-8")
 
-            _make_run("phobert_standard_s42", "eval_results.json", n_full, lambda i, y, sp: y if i % 4 != 0 else 0, 5.0)
-            _make_run("phobert_standard_s42", "eval_results_seq2seq_norm.json", n_full, lambda i, y, sp: y if i % 3 != 0 else 0, 5.0)
-            _make_run("phobert_standard_s42", "eval_results_llm_norm.json", n_match, lambda i, y, sp: y if i % 3 != 0 else 0, 5.0)
-            _make_run("phobert_evidence_robust_s42", "eval_results.json", n_full, lambda i, y, sp: y if i % 10 != 0 else 0, 6.0)
-            _make_run("phobert_evidence_robust_s42", "eval_results_rulenorm.json", n_full, lambda i, y, sp: y if i % 12 != 0 else 0, 6.2)
+            _make_run("phobert_standard_s42", "eval_results.json", n_full, lambda i, y, sp: y if i % 4 != 0 else (y + 1) % 3, 5.0)
+            _make_run("phobert_standard_s42", "eval_results_seq2seq_norm.json", n_full, lambda i, y, sp: y if i % 3 != 0 else (y + 1) % 3, 5.0)
+            _make_run("phobert_standard_s42", "eval_results_llm_norm.json", n_match, lambda i, y, sp: y if i % 3 != 0 else (y + 1) % 3, 5.0)
+            _make_run("phobert_evidence_robust_s42", "eval_results.json", n_full, lambda i, y, sp: y if i % 10 != 0 else (y + 1) % 3, 6.0)
+            _make_run("phobert_evidence_robust_s42", "eval_results_rulenorm.json", n_full, lambda i, y, sp: y if i % 12 != 0 else (y + 1) % 3, 6.2)
 
             s2s_lat = root / "s2s_lat.json"
             s2s_lat.write_text(json.dumps({"ms_per_sample": {"compound_attack_s3": 35.0}}), encoding="utf-8")
