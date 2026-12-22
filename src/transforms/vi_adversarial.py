@@ -188,15 +188,33 @@ def locate_evidence_word_mask(words: List[str], evidence_spans: List[str]) -> Li
         return mask
 
     norm_words = [_split_outer_punct(w)[1].lower() for w in words]
+    joined = " ".join(words)
+    word_spans: List[Tuple[int, int]] = []
+    pos = 0
+    for w in words:
+        word_spans.append((pos, pos + len(w)))
+        pos += len(w) + 1
+
     for span in evidence_spans:
-        span_parts = [_split_outer_punct(p)[1].lower() for p in span.strip().split() if p.strip()]
-        if not span_parts:
+        span_clean = " ".join(span.strip().split())
+        if not span_clean:
             continue
-        k = len(span_parts)
-        for i in range(len(norm_words) - k + 1):
-            if norm_words[i : i + k] == span_parts:
-                for j in range(i, i + k):
-                    mask[j] = 1
+
+        span_parts = [_split_outer_punct(p)[1].lower() for p in span_clean.split() if p.strip()]
+        if span_parts:
+            k = len(span_parts)
+            for i in range(len(norm_words) - k + 1):
+                if norm_words[i : i + k] == span_parts:
+                    for j in range(i, i + k):
+                        mask[j] = 1
+
+        pattern = re.compile(rf"(?<!\w){re.escape(span_clean)}(?!\w)", flags=re.UNICODE | re.IGNORECASE)
+        for match in pattern.finditer(joined):
+            m_start, m_end = match.span()
+            for i, (w_start, w_end) in enumerate(word_spans):
+                if w_start < m_end and w_end > m_start:
+                    mask[i] = 1
+
     return mask
 
 
