@@ -20,15 +20,18 @@ sys.path.insert(0, str(ROOT))
 from src.eval.metrics import compute_classification_metrics
 
 
-def fast_macro_f1(y_true: np.ndarray, y_pred: np.ndarray, num_labels: int) -> float:
+def fast_macro_f1(y_true: np.ndarray, y_pred: np.ndarray) -> float:
+    labels = np.unique(np.concatenate([y_true, y_pred]))
+    if len(labels) == 0:
+        return 0.0
     f1s = []
-    for lbl in range(num_labels):
+    for lbl in labels:
         tp = int(np.sum((y_true == lbl) & (y_pred == lbl)))
         fp = int(np.sum((y_true != lbl) & (y_pred == lbl)))
         fn = int(np.sum((y_true == lbl) & (y_pred != lbl)))
         denom = 2 * tp + fp + fn
         f1s.append((2.0 * tp / denom) if denom > 0 else 0.0)
-    return sum(f1s) / max(num_labels, 1)
+    return sum(f1s) / len(labels)
 
 
 def paired_bootstrap_f1(
@@ -42,17 +45,16 @@ def paired_bootstrap_f1(
     pa = np.asarray(pred_a, dtype=np.int64)
     pb = np.asarray(pred_b, dtype=np.int64)
     n = len(yt)
-    num_labels = int(max(yt.max(), pa.max(), pb.max())) + 1
 
-    obs_a = fast_macro_f1(yt, pa, num_labels)
-    obs_b = fast_macro_f1(yt, pb, num_labels)
+    obs_a = fast_macro_f1(yt, pa)
+    obs_b = fast_macro_f1(yt, pb)
     obs_diff = obs_b - obs_a
 
     rng = np.random.default_rng(seed)
     diffs = np.empty(n_resamples, dtype=np.float64)
     for i in range(n_resamples):
         idx = rng.integers(0, n, size=n)
-        diffs[i] = fast_macro_f1(yt[idx], pb[idx], num_labels) - fast_macro_f1(yt[idx], pa[idx], num_labels)
+        diffs[i] = fast_macro_f1(yt[idx], pb[idx]) - fast_macro_f1(yt[idx], pa[idx])
 
     ci_low, ci_high = np.percentile(diffs, [2.5, 97.5])
     # Two-sided bootstrap p-value under null H0: diff == 0 (shifted distribution)

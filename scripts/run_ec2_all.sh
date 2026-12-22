@@ -46,6 +46,7 @@ run_train_and_eval () {
     --precision "${PRECISION}" \
     --transform_profile train \
     --use_class_weights \
+    --num_workers 4 \
     --seed "${SEED}" \
     "${EXTRA_ARGS[@]}"
 
@@ -80,12 +81,12 @@ python scripts/eval.py \
 python scripts/run_seq2seq_normalizer.py \
   --model_name "bmd1905/vietnamese-correction-v2" \
   --dataset_name "vihsd" --adv_dir "data/adv" --output_dir "data/adv_seq2seq_norm" \
-  --severities 1 2 3 --batch_size 32
+  --severities 2 3 --num_beams 1 --batch_size 32
 
 python scripts/eval.py \
   --checkpoint_dir "runs/vihsd/phobert_standard_s42" \
   --clean_test "data/raw/vihsd_test.jsonl" --adv_dir "data/adv_seq2seq_norm" \
-  --dataset_name "vihsd" --severities 1 2 3 --clean_label 0 \
+  --dataset_name "vihsd" --severities 2 3 --clean_label 0 \
   --batch_size 64 --output_json "runs/vihsd/phobert_standard_s42/eval_results_seq2seq_norm.json"
 
 # PhoBERT Word-Segmentation Vulnerability Analysis (Segmented vs Unsegmented)
@@ -120,17 +121,17 @@ echo "=== [Stage 7] LLM Baselines & Tier-2c LLM-as-Normalizer on ViHSD ==="
 python scripts/eval_llm_baseline.py \
   --model_name "Qwen/Qwen2.5-7B-Instruct" --task classify --dataset_name vihsd \
   --clean_test data/raw/vihsd_test.jsonl --adv_dir data/adv --severities 2 3 \
-  --max_test_samples 500 --batch_size 8 --output_path runs/vihsd/llm_qwen25_7b_zeroshot.json
+  --max_test_samples 500 --batch_size 4 --output_path runs/vihsd/llm_qwen25_7b_zeroshot.json
 
 python scripts/eval_llm_baseline.py \
   --model_name "Qwen/Qwen2.5-7B-Instruct" --task classify --dataset_name vihsd --few_shot \
   --clean_test data/raw/vihsd_test.jsonl --adv_dir data/adv --severities 2 3 \
-  --max_test_samples 500 --batch_size 8 --output_path runs/vihsd/llm_qwen25_7b_fewshot.json
+  --max_test_samples 500 --batch_size 4 --output_path runs/vihsd/llm_qwen25_7b_fewshot.json
 
 python scripts/eval_llm_baseline.py \
   --model_name "Qwen/Qwen2.5-7B-Instruct" --task normalize --dataset_name vihsd \
   --clean_test data/raw/vihsd_test.jsonl --adv_dir data/adv --severities 3 \
-  --max_test_samples 500 --batch_size 8 --output_path data/adv_llm_norm
+  --max_test_samples 500 --batch_size 4 --output_path data/adv_llm_norm
 
 python scripts/eval.py \
   --checkpoint_dir runs/vihsd/phobert_standard_s42 \
@@ -143,7 +144,7 @@ if [ -n "${HF_TOKEN:-}" ]; then
   python scripts/eval_llm_baseline.py \
     --model_name "meta-llama/Meta-Llama-3-8B-Instruct" --task classify --dataset_name vihsd --few_shot \
     --clean_test data/raw/vihsd_test.jsonl --adv_dir data/adv --severities 2 3 \
-    --max_test_samples 500 --batch_size 8 --output_path runs/vihsd/llm_llama3_8b_fewshot.json || true
+    --max_test_samples 500 --batch_size 4 --output_path runs/vihsd/llm_llama3_8b_fewshot.json || true
 fi
 
 echo "=== [Stage 8] Statistical Significance, Aggregation & Bundle ==="

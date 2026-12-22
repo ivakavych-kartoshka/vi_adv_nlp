@@ -13,7 +13,7 @@ def _mean(vals: List[float]) -> float:
     return sum(vals) / len(vals) if vals else 0.0
 
 
-def extract_row(json_path: Path, data: Dict[str, Any]) -> Dict[str, Any]:
+def extract_row(json_path: Path, data: Dict[str, Any], runs_dir: Path) -> Dict[str, Any]:
     adv = data.get("adversarial", {})
     s3_keys = [k for k in adv.keys() if k.endswith("_s3")]
     target_keys = s3_keys if s3_keys else list(adv.keys())
@@ -39,7 +39,7 @@ def extract_row(json_path: Path, data: Dict[str, Any]) -> Dict[str, Any]:
     adv_iou = adv[comp_key].get("evidence_iou", {}).get("evidence_iou_positive") if comp_key else None
 
     return {
-        "run": str(json_path.parent.name) + "/" + json_path.stem,
+        "run": str(json_path.relative_to(runs_dir).with_suffix("")).replace("\\", "/"),
         "mode": data.get("mode", ""),
         "text_norm": data.get("apply_text_norm", False),
         "backbone": data.get("backbone", ""),
@@ -72,12 +72,12 @@ def main() -> None:
     )
     rows: List[Dict[str, Any]] = []
     for jp in json_files:
-        if "latency" in jp.stem:
+        if "latency" in jp.stem or "predictions" in jp.stem:
             continue
         with open(jp, "r", encoding="utf-8") as f:
             data = json.load(f)
         if "clean" in data:
-            rows.append(extract_row(jp, data))
+            rows.append(extract_row(jp, data, runs_dir))
 
     if not rows:
         print("No evaluation JSON files found.")

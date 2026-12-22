@@ -29,9 +29,7 @@ ENV/
 .ipynb_checkpoints/
 
 # Datasets, model weights & experiment outputs
-data/raw/
-data/adv/
-data/processed/
+data/
 checkpoints/
 outputs/
 logs/
@@ -45,6 +43,7 @@ mlruns/
 *.safetensors
 *.h5
 *.onnx
+*.tar.gz
 
 # LaTeX build artifacts (keep compiled PDFs such as docs/proposal.pdf)
 *.aux
