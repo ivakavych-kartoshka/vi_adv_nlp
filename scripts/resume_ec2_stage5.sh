@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+export PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True"
 PRECISION="bf16"
 EPOCHS=5
-BATCH_SIZE=32
 
 run_train_and_eval () {
   local DS=$1
@@ -22,23 +22,37 @@ run_train_and_eval () {
     return 0
   fi
 
-  echo ">>> Running: ${DS} | ${TAG} | seed=${SEED} (${MODE} | ${BACKBONE})"
+  local TRAIN_BS=32
+  local GRAD_ACCUM=1
+  local EVAL_BS=32
+  if [[ "${BACKBONE}" == *"videberta"* ]]; then
+    TRAIN_BS=16
+    GRAD_ACCUM=2
+    EVAL_BS=16
+  fi
 
-  python scripts/train.py \
-    --train_path "data/raw/${DS}_train.jsonl" \
-    --dev_path "data/raw/${DS}_dev.jsonl" \
-    --output_dir "${OUT_DIR}" \
-    --mode "${MODE}" \
-    --backbone "${BACKBONE}" \
-    --num_labels "${NUM_LABELS}" \
-    --epochs "${EPOCHS}" \
-    --batch_size "${BATCH_SIZE}" \
-    --precision "${PRECISION}" \
-    --transform_profile train \
-    --use_class_weights \
-    --num_workers 4 \
-    --seed "${SEED}" \
-    "${EXTRA_ARGS[@]}"
+  echo ">>> Running: ${DS} | ${TAG} | seed=${SEED} (${MODE} | ${BACKBONE} | bs=${TRAIN_BS}x${GRAD_ACCUM}, eval_bs=${EVAL_BS})"
+
+  if [ ! -f "${OUT_DIR}/train_history.json" ]; then
+    python scripts/train.py \
+      --train_path "data/raw/${DS}_train.jsonl" \
+      --dev_path "data/raw/${DS}_dev.jsonl" \
+      --output_dir "${OUT_DIR}" \
+      --mode "${MODE}" \
+      --backbone "${BACKBONE}" \
+      --num_labels "${NUM_LABELS}" \
+      --epochs "${EPOCHS}" \
+      --batch_size "${TRAIN_BS}" \
+      --grad_accum "${GRAD_ACCUM}" \
+      --precision "${PRECISION}" \
+      --transform_profile train \
+      --use_class_weights \
+      --num_workers 4 \
+      --seed "${SEED}" \
+      "${EXTRA_ARGS[@]}"
+  else
+    echo ">>> Skipping train (already finished): ${OUT_DIR}/train_history.json"
+  fi
 
   python scripts/eval.py \
     --checkpoint_dir "${OUT_DIR}" \
@@ -49,7 +63,7 @@ run_train_and_eval () {
     --clean_label "${CLEAN_LBL}" \
     --eval_faithfulness --faithfulness_samples 300 \
     --measure_latency \
-    --batch_size 64
+    --batch_size "${EVAL_BS}"
 }
 
 echo "=== [Stage 5 Resume] Multi-Backbone Generalization on ViHSD & ViCTSD (ViDeBERTa & XLM-R) ==="
@@ -113,7 +127,7 @@ python scripts/stat_significance.py \
 python scripts/aggregate_results.py --runs_dir runs --out_csv runs/summary_table.csv --out_md runs/summary_table.md
 
 tar -czf viadv_results_bundle.tar.gz \
-  runs/summary_table.csv runs/summary_table.md ec2_master.log ec2_resume.log \
+  runs/summary_table.csv runs/summary_table.md ec2_master.log ec2_resume.log ec2_resume2.log \
   $(find runs -name "*.json") \
   data/adv_seq2seq_norm/*latency.json data/adv_llm_norm/*latency.json 2>/dev/null || true
 

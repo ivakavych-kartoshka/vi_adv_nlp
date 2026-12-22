@@ -134,7 +134,7 @@ def load_llm(model_name: str, load_in_4bit: bool = False):
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
 
-    kwargs: Dict[str, Any] = {"device_map": "auto"}
+    kwargs: Dict[str, Any] = {"device_map": "auto", "use_kernels": False}
     if load_in_4bit:
         from transformers import BitsAndBytesConfig
 
@@ -146,7 +146,11 @@ def load_llm(model_name: str, load_in_4bit: bool = False):
     else:
         kwargs["torch_dtype"] = torch.bfloat16 if torch.cuda.is_available() else torch.float32
 
-    model = AutoModelForCausalLM.from_pretrained(model_name, **kwargs)
+    try:
+        model = AutoModelForCausalLM.from_pretrained(model_name, **kwargs)
+    except TypeError:
+        kwargs.pop("use_kernels", None)
+        model = AutoModelForCausalLM.from_pretrained(model_name, **kwargs)
     model.eval()
     return tokenizer, model
 
