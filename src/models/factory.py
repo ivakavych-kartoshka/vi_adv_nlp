@@ -30,7 +30,7 @@ class StandardEncoderClassifier(nn.Module):
     ) -> None:
         super().__init__()
         self.backbone_name = backbone_name
-        self.encoder = AutoModel.from_pretrained(backbone_name)
+        self.encoder = AutoModel.from_pretrained(backbone_name).float()
         hidden = self.encoder.config.hidden_size
         self.classifier = nn.Sequential(
             nn.Dropout(dropout),
@@ -44,6 +44,9 @@ class StandardEncoderClassifier(nn.Module):
     ) -> Tuple[torch.Tensor, torch.Tensor]:
         mask_f = attention_mask.float().unsqueeze(-1)
         pooled = (hidden_states * mask_f).sum(dim=1) / mask_f.sum(dim=1).clamp(min=1e-6)
+        cls_dtype = self.classifier[1].weight.dtype
+        if not torch.is_autocast_enabled("cuda") and pooled.dtype != cls_dtype:
+            pooled = pooled.to(cls_dtype)
         logits = self.classifier(pooled)
         return logits, pooled
 

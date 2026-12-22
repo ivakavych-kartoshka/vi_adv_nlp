@@ -122,7 +122,7 @@ try:
         ) -> None:
             super().__init__()
             self.backbone_name = backbone_name
-            self.encoder = AutoModel.from_pretrained(backbone_name)
+            self.encoder = AutoModel.from_pretrained(backbone_name).float()
             hidden = self.encoder.config.hidden_size
 
             self.rationale_head = nn.Sequential(
@@ -142,6 +142,9 @@ try:
             attention_mask: torch.Tensor,
         ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
             h = self.encoder(input_ids=input_ids, attention_mask=attention_mask).last_hidden_state
+            head_dtype = self.rationale_head[0].weight.dtype
+            if not torch.is_autocast_enabled("cuda") and h.dtype != head_dtype:
+                h = h.to(head_dtype)
             evid_logits = self.rationale_head(h).squeeze(-1)  # (B, L)
             evid_scores = torch.sigmoid(evid_logits) * attention_mask.float()
 
