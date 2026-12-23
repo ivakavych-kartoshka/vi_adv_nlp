@@ -1,0 +1,22 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+System & $n$ & Clean & Drop & Swap & Teen. & Obf. & Comp. & Avg S3 & S3 Lat. (ms) & Slowdown \\
+\midrule
+PhoBERT Standard s42 & 500 & 68.86 & 58.33 & 39.74 & 63.16 & 54.23 & 43.11 & 51.72 & 0.77 & 1.00$\times$ \\
++RuleNorm & 500 & 68.07 & 58.09 & 40.10 & 64.04 & 61.39 & 46.39 & 54.00 & 0.77 & 1.00$\times$ \\
++Seq2SeqNorm & 500 & 68.86 & 55.83 & 42.67 & 60.37 & 57.68 & 46.86 & 52.68 & 38.59 & 50.12$\times$ \\
++LLM-Norm Qwen2.5 & 500 & 68.86 & 53.99 & 47.28 & 59.77 & 61.79 & 54.68 & 55.50 & 340.95 & 442.79$\times$ \\
+AdvTrain s42 & 500 & 65.21 & 60.67 & 43.83 & 60.41 & 52.49 & 44.79 & 52.44 & 0.77 & 1.00$\times$ \\
+EvidRobust s42 & 500 & 67.72 & 59.86 & 49.12 & 64.43 & 53.73 & 45.33 & 54.49 & 0.77 & 1.00$\times$ \\
+EvidRobust+RuleNorm s42 & 500 & 66.75 & 61.36 & 48.00 & 64.78 & 62.34 & 50.94 & 57.48 & 0.78 & 1.01$\times$ \\
+Qwen2.5-7B Zero-Shot$^\dagger$ & 500 & 33.05 & 26.10 & 12.72 & 26.94 & 12.89 & 11.21 & 17.97 & 321.29 & 417.26$\times$ \\
+Qwen2.5-7B Few-Shot$^\dagger$ & 500 & 39.06 & 30.93 & 20.63 & 32.88 & 18.97 & 16.67 & 24.01 & 333.80 & 433.51$\times$ \\
+Llama-3-8B Few-Shot$^\dagger$ & 500 & 41.75 & 35.00 & 35.15 & 39.63 & 30.34 & 27.68 & 33.56 & 493.97 & 641.52$\times$ \\
+\bottomrule
+\multicolumn{11}{p{0.96\textwidth}}{\footnotesize S3 Lat.\ reports mean end-to-end latency across the 5 S3 attack splits (including normalizer/LLM generation); see \texttt{rq4\_matched500.json} for clean-split latencies. $^\dagger$ Legacy LLM baseline logs lack per-sample \texttt{y\_true}/\texttt{y\_pred} arrays (\texttt{predictions\_verified: false}); paired bootstrap tests are restricted to verified prediction systems.}
+\end{tabular}
+\caption{Matched-500 RQ4 robustness and end-to-end S3 latency comparison on ViHSD.}
+\end{table*}

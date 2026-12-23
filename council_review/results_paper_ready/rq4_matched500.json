@@ -1,0 +1,458 @@
+{
+  "dataset": "vihsd",
+  "n_eval": 500,
+  "latency_metric_standard": "End-to-End S3 Latency (ms/sample): mean over the 5 S3 attack splits for LLMs/normalizers + downstream classifier forward pass.",
+  "latency_reconciliation": [
+    {
+      "system": "+Seq2SeqNorm",
+      "source_file": "runs/vihsd/phobert_standard_s42/eval_results_seq2seq_norm.json",
+      "clean_latency_ms": 0.77,
+      "avg_s3_end_to_end_latency_ms": 38.595,
+      "formula": "mean_{m in S3}(norm_ms[m]) + classifier_ms"
+    },
+    {
+      "system": "+LLM-Norm Qwen2.5",
+      "source_file": "runs/vihsd/phobert_standard_s42/eval_results_llm_norm.json",
+      "clean_latency_ms": 0.77,
+      "avg_s3_end_to_end_latency_ms": 340.949,
+      "formula": "mean_{m in S3}(norm_ms[m]) + classifier_ms"
+    },
+    {
+      "system": "Qwen2.5-7B Zero-Shot",
+      "source_file": "runs/vihsd/llm_qwen25_7b_zeroshot.json",
+      "clean_latency_ms": 232.605,
+      "avg_s3_end_to_end_latency_ms": 321.292,
+      "formula": "mean_{m in S3}(adversarial[m].ms_per_sample)"
+    },
+    {
+      "system": "Qwen2.5-7B Few-Shot",
+      "source_file": "runs/vihsd/llm_qwen25_7b_fewshot.json",
+      "clean_latency_ms": 251.8,
+      "avg_s3_end_to_end_latency_ms": 333.804,
+      "formula": "mean_{m in S3}(adversarial[m].ms_per_sample)"
+    },
+    {
+      "system": "Llama-3-8B Few-Shot",
+      "source_file": "runs/vihsd/llm_llama3_8b_fewshot.json",
+      "clean_latency_ms": 313.919,
+      "avg_s3_end_to_end_latency_ms": 493.968,
+      "formula": "mean_{m in S3}(adversarial[m].ms_per_sample)"
+    }
+  ],
+  "rulenorm_cpu_ms_per_sample": 0.0223,
+  "bootstrap_resamples": 10000,
+  "seed": 42,
+  "rows": [
+    {
+      "system": "PhoBERT Standard s42",
+      "n_eval": 500,
+      "source_n_eval": 6680,
+      "predictions_verified": true,
+      "Clean": 68.86,
+      "Drop": 58.33,
+      "Swap": 39.74,
+      "Teencode": 63.16,
+      "Obfusc.": 54.23,
+      "Compound": 43.11,
+      "Avg S3": 51.72,
+      "Clean Lat (ms)": 0.77,
+      "Latency (ms/sample)": 0.77,
+      "Slowdown vs Ours": "1.00x"
+    },
+    {
+      "system": "+RuleNorm",
+      "n_eval": 500,
+      "source_n_eval": 6680,
+      "predictions_verified": true,
+      "Clean": 68.07,
+      "Drop": 58.09,
+      "Swap": 40.1,
+      "Teencode": 64.04,
+      "Obfusc.": 61.39,
+      "Compound": 46.39,
+      "Avg S3": 54.0,
+      "Clean Lat (ms)": 0.77,
+      "Latency (ms/sample)": 0.77,
+      "Slowdown vs Ours": "1.00x"
+    },
+    {
+      "system": "+Seq2SeqNorm",
+      "n_eval": 500,
+      "source_n_eval": 6680,
+      "predictions_verified": true,
+      "Clean": 68.86,
+      "Drop": 55.83,
+      "Swap": 42.67,
+      "Teencode": 60.37,
+      "Obfusc.": 57.68,
+      "Compound": 46.86,
+      "Avg S3": 52.68,
+      "Clean Lat (ms)": 0.77,
+      "Latency (ms/sample)": 38.59,
+      "Slowdown vs Ours": "50.12x"
+    },
+    {
+      "system": "+LLM-Norm Qwen2.5",
+      "n_eval": 500,
+      "source_n_eval": 500,
+      "predictions_verified": true,
+      "Clean": 68.86,
+      "Drop": 53.99,
+      "Swap": 47.28,
+      "Teencode": 59.77,
+      "Obfusc.": 61.79,
+      "Compound": 54.68,
+      "Avg S3": 55.5,
+      "Clean Lat (ms)": 0.77,
+      "Latency (ms/sample)": 340.95,
+      "Slowdown vs Ours": "442.79x"
+    },
+    {
+      "system": "AdvTrain s42",
+      "n_eval": 500,
+      "source_n_eval": 6680,
+      "predictions_verified": true,
+      "Clean": 65.21,
+      "Drop": 60.67,
+      "Swap": 43.83,
+      "Teencode": 60.41,
+      "Obfusc.": 52.49,
+      "Compound": 44.79,
+      "Avg S3": 52.44,
+      "Clean Lat (ms)": 0.77,
+      "Latency (ms/sample)": 0.77,
+      "Slowdown vs Ours": "1.00x"
+    },
+    {
+      "system": "EvidRobust s42",
+      "n_eval": 500,
+      "source_n_eval": 6680,
+      "predictions_verified": true,
+      "Clean": 67.72,
+      "Drop": 59.86,
+      "Swap": 49.12,
+      "Teencode": 64.43,
+      "Obfusc.": 53.73,
+      "Compound": 45.33,
+      "Avg S3": 54.49,
+      "Clean Lat (ms)": 0.77,
+      "Latency (ms/sample)": 0.77,
+      "Slowdown vs Ours": "1.00x"
+    },
+    {
+      "system": "EvidRobust+RuleNorm s42",
+      "n_eval": 500,
+      "source_n_eval": 6680,
+      "predictions_verified": true,
+      "Clean": 66.75,
+      "Drop": 61.36,
+      "Swap": 48.0,
+      "Teencode": 64.78,
+      "Obfusc.": 62.34,
+      "Compound": 50.94,
+      "Avg S3": 57.48,
+      "Clean Lat (ms)": 0.78,
+      "Latency (ms/sample)": 0.78,
+      "Slowdown vs Ours": "1.01x"
+    },
+    {
+      "system": "Qwen2.5-7B Zero-Shot",
+      "n_eval": 500,
+      "source_n_eval": 500,
+      "predictions_verified": false,
+      "Clean": 33.05,
+      "Drop": 26.1,
+      "Swap": 12.72,
+      "Teencode": 26.94,
+      "Obfusc.": 12.89,
+      "Compound": 11.21,
+      "Avg S3": 17.97,
+      "Clean Lat (ms)": 232.61,
+      "Latency (ms/sample)": 321.29,
+      "Slowdown vs Ours": "417.26x"
+    },
+    {
+      "system": "Qwen2.5-7B Few-Shot",
+      "n_eval": 500,
+      "source_n_eval": 500,
+      "predictions_verified": false,
+      "Clean": 39.06,
+      "Drop": 30.93,
+      "Swap": 20.63,
+      "Teencode": 32.88,
+      "Obfusc.": 18.97,
+      "Compound": 16.67,
+      "Avg S3": 24.01,
+      "Clean Lat (ms)": 251.8,
+      "Latency (ms/sample)": 333.8,
+      "Slowdown vs Ours": "433.51x"
+    },
+    {
+      "system": "Llama-3-8B Few-Shot",
+      "n_eval": 500,
+      "source_n_eval": 500,
+      "predictions_verified": false,
+      "Clean": 41.75,
+      "Drop": 35.0,
+      "Swap": 35.15,
+      "Teencode": 39.63,
+      "Obfusc.": 30.34,
+      "Compound": 27.68,
+      "Avg S3": 33.56,
+      "Clean Lat (ms)": 313.92,
+      "Latency (ms/sample)": 493.97,
+      "Slowdown vs Ours": "641.52x"
+    }
+  ],
+  "significance": {
+    "EvidRobust s42__vs__+LLM-Norm Qwen2.5": {
+      "diacritic_drop_s3": {
+        "delta": 5.87,
+        "p_value": 0.1757,
+        "ci_95": [
+          -2.7,
+          14.37
+        ],
+        "f1_baseline": 53.99,
+        "f1_ours": 59.86
+      },
+      "diacritic_swap_s3": {
+        "delta": 1.83,
+        "p_value": 0.6059,
+        "ci_95": [
+          -4.89,
+          8.71
+        ],
+        "f1_baseline": 47.28,
+        "f1_ours": 49.12
+      },
+      "teencode_phonetic_s3": {
+        "delta": 4.66,
+        "p_value": 0.1944,
+        "ci_95": [
+          -2.22,
+          11.75
+        ],
+        "f1_baseline": 59.77,
+        "f1_ours": 64.43
+      },
+      "obfuscation_leetspeak_s3": {
+        "delta": -8.06,
+        "p_value": 0.0126,
+        "ci_95": [
+          -14.12,
+          -1.55
+        ],
+        "f1_baseline": 61.79,
+        "f1_ours": 53.73
+      },
+      "compound_attack_s3": {
+        "delta": -9.36,
+        "p_value": 0.0093,
+        "ci_95": [
+          -16.39,
+          -2.34
+        ],
+        "f1_baseline": 54.68,
+        "f1_ours": 45.33
+      },
+      "pooled_s3": {
+        "delta": -1.74,
+        "p_value": 0.283,
+        "ci_95": [
+          -4.88,
+          1.49
+        ],
+        "f1_baseline": 55.41,
+        "f1_ours": 53.68
+      }
+    },
+    "EvidRobust s42__vs__+Seq2SeqNorm": {
+      "diacritic_drop_s3": {
+        "delta": 4.03,
+        "p_value": 0.2685,
+        "ci_95": [
+          -3.07,
+          11.09
+        ],
+        "f1_baseline": 55.83,
+        "f1_ours": 59.86
+      },
+      "diacritic_swap_s3": {
+        "delta": 6.44,
+        "p_value": 0.0273,
+        "ci_95": [
+          0.69,
+          12.07
+        ],
+        "f1_baseline": 42.67,
+        "f1_ours": 49.12
+      },
+      "teencode_phonetic_s3": {
+        "delta": 4.07,
+        "p_value": 0.2019,
+        "ci_95": [
+          -2.08,
+          10.38
+        ],
+        "f1_baseline": 60.37,
+        "f1_ours": 64.43
+      },
+      "obfuscation_leetspeak_s3": {
+        "delta": -3.95,
+        "p_value": 0.2825,
+        "ci_95": [
+          -11.06,
+          3.16
+        ],
+        "f1_baseline": 57.68,
+        "f1_ours": 53.73
+      },
+      "compound_attack_s3": {
+        "delta": -1.53,
+        "p_value": 0.5714,
+        "ci_95": [
+          -6.64,
+          3.67
+        ],
+        "f1_baseline": 46.86,
+        "f1_ours": 45.33
+      },
+      "pooled_s3": {
+        "delta": 1.83,
+        "p_value": 0.1926,
+        "ci_95": [
+          -0.98,
+          4.51
+        ],
+        "f1_baseline": 51.85,
+        "f1_ours": 53.68
+      }
+    },
+    "EvidRobust+RuleNorm s42__vs__+LLM-Norm Qwen2.5": {
+      "diacritic_drop_s3": {
+        "delta": 7.37,
+        "p_value": 0.0835,
+        "ci_95": [
+          -0.97,
+          15.71
+        ],
+        "f1_baseline": 53.99,
+        "f1_ours": 61.36
+      },
+      "diacritic_swap_s3": {
+        "delta": 0.72,
+        "p_value": 0.825,
+        "ci_95": [
+          -5.64,
+          7.36
+        ],
+        "f1_baseline": 47.28,
+        "f1_ours": 48.0
+      },
+      "teencode_phonetic_s3": {
+        "delta": 5.0,
+        "p_value": 0.1638,
+        "ci_95": [
+          -1.92,
+          12.33
+        ],
+        "f1_baseline": 59.77,
+        "f1_ours": 64.78
+      },
+      "obfuscation_leetspeak_s3": {
+        "delta": 0.55,
+        "p_value": 0.8792,
+        "ci_95": [
+          -6.37,
+          7.7
+        ],
+        "f1_baseline": 61.79,
+        "f1_ours": 62.34
+      },
+      "compound_attack_s3": {
+        "delta": -3.75,
+        "p_value": 0.2778,
+        "ci_95": [
+          -10.52,
+          2.93
+        ],
+        "f1_baseline": 54.68,
+        "f1_ours": 50.94
+      },
+      "pooled_s3": {
+        "delta": 1.4,
+        "p_value": 0.3947,
+        "ci_95": [
+          -1.8,
+          4.68
+        ],
+        "f1_baseline": 55.41,
+        "f1_ours": 56.81
+      }
+    },
+    "EvidRobust+RuleNorm s42__vs__+Seq2SeqNorm": {
+      "diacritic_drop_s3": {
+        "delta": 5.53,
+        "p_value": 0.1445,
+        "ci_95": [
+          -1.84,
+          12.9
+        ],
+        "f1_baseline": 55.83,
+        "f1_ours": 61.36
+      },
+      "diacritic_swap_s3": {
+        "delta": 5.33,
+        "p_value": 0.0665,
+        "ci_95": [
+          -0.42,
+          10.98
+        ],
+        "f1_baseline": 42.67,
+        "f1_ours": 48.0
+      },
+      "teencode_phonetic_s3": {
+        "delta": 4.41,
+        "p_value": 0.1652,
+        "ci_95": [
+          -1.86,
+          10.64
+        ],
+        "f1_baseline": 60.37,
+        "f1_ours": 64.78
+      },
+      "obfuscation_leetspeak_s3": {
+        "delta": 4.66,
+        "p_value": 0.2341,
+        "ci_95": [
+          -3.05,
+          12.5
+        ],
+        "f1_baseline": 57.68,
+        "f1_ours": 62.34
+      },
+      "compound_attack_s3": {
+        "delta": 4.08,
+        "p_value": 0.135,
+        "ci_95": [
+          -1.17,
+          9.49
+        ],
+        "f1_baseline": 46.86,
+        "f1_ours": 50.94
+      },
+      "pooled_s3": {
+        "delta": 4.96,
+        "p_value": 0.0004,
+        "ci_95": [
+          2.1,
+          7.77
+        ],
+        "f1_baseline": 51.85,
+        "f1_ours": 56.81
+      }
+    }
+  },
+  "excluded": []
+}

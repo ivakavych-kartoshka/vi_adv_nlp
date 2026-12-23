@@ -1,0 +1,5 @@
+run,holdout_audit_label,n_eval,clean_f1,obfuscation_s3_f1,compound_s3_f1,avg_s3_f1
+Full EvidRobust (seen all),full_seen,6680,66.22,53.01,48.00,54.24
+Holdout Compound (s42),holdout_compound,6680,66.20,54.51,49.77,55.48
+Holdout Obfuscation (old s42),standalone-only,6680,65.78,53.04,48.50,54.40
+Holdout Obfuscation Strict (s42),strict holdout,6680,66.20,51.07,46.69,54.03
