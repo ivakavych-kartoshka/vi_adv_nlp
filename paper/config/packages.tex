@@ -8,4 +8,9 @@
 \usepackage[hidelinks]{hyperref}
 \renewcommand\UrlFont{\color{blue}\rmfamily}
 \urlstyle{rm}
-\usepackage{microtype}
+\usepackage[expansion=false]{microtype}
+\ifdefined\pdfmapfile
+  \pdfmapfile{+txfonts.map}
+  \pdfmapfile{+qtm.map}
+  \pdfmapfile{+newtx.map}
+\fi
