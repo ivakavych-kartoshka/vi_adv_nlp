@@ -46,7 +46,7 @@ Note: _weight is an extra DeBERTa v1/v2 checkpoint key; word_embeddings.weight I
 
 === 3. Check uitnlp/visobert ===
 Traceback (most recent call last):
-  File "/home/ubuntu/thuan_workspace/env/lib/python3.12/site-packages/transformers/convert_slow_tokenizer.py", line 1977, in load_tiktoken_bpe
+  File "<venv>/lib/python3.12/site-packages/transformers/convert_slow_tokenizer.py", line 1977, in load_tiktoken_bpe
     from tiktoken.load import load_tiktoken_bpe
 ModuleNotFoundError: No module named 'tiktoken'
 
@@ -54,22 +54,22 @@ During handling of the above exception, another exception occurred:
 
 Traceback (most recent call last):
   File "<stdin>", line 29, in <module>
-  File "/home/ubuntu/thuan_workspace/env/lib/python3.12/site-packages/transformers/models/auto/tokenization_auto.py", line 1020, in from_pretrained
+  File "<venv>/lib/python3.12/site-packages/transformers/models/auto/tokenization_auto.py", line 1020, in from_pretrained
     return tokenizer_class.from_pretrained(pretrained_model_name_or_path, *inputs, **kwargs)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/thuan_workspace/env/lib/python3.12/site-packages/transformers/tokenization_utils_base.py", line 1779, in from_pretrained
+  File "<venv>/lib/python3.12/site-packages/transformers/tokenization_utils_base.py", line 1779, in from_pretrained
     return cls._from_pretrained(
            ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/thuan_workspace/env/lib/python3.12/site-packages/transformers/tokenization_utils_base.py", line 1970, in _from_pretrained
+  File "<venv>/lib/python3.12/site-packages/transformers/tokenization_utils_base.py", line 1970, in _from_pretrained
     init_kwargs = cls.convert_to_native_format(**init_kwargs)
                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/thuan_workspace/env/lib/python3.12/site-packages/transformers/tokenization_utils_tokenizers.py", line 227, in convert_to_native_format
+  File "<venv>/lib/python3.12/site-packages/transformers/tokenization_utils_tokenizers.py", line 227, in convert_to_native_format
     local_kwargs = cls._convert_from_tiktoken(vocab_file, local_kwargs)
                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/thuan_workspace/env/lib/python3.12/site-packages/transformers/tokenization_utils_tokenizers.py", line 288, in _convert_from_tiktoken
+  File "<venv>/lib/python3.12/site-packages/transformers/tokenization_utils_tokenizers.py", line 288, in _convert_from_tiktoken
     base_vocab_size = len(TikTokenConverter.load_tiktoken_bpe(vocab_file))
                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/thuan_workspace/env/lib/python3.12/site-packages/transformers/convert_slow_tokenizer.py", line 1979, in load_tiktoken_bpe
+  File "<venv>/lib/python3.12/site-packages/transformers/convert_slow_tokenizer.py", line 1979, in load_tiktoken_bpe
     raise ValueError(
 ValueError: `tiktoken` is required to read a `tiktoken` file. Install it with `pip install tiktoken`.
 

@@ -1,10 +1,61 @@
-\section{Appendix: Convergence Diagnostics and Checkpoint Audit}
+\section{Appendix: Convergence Diagnostics, Faithfulness, and Baseline Details}
 \label{app:videberta}
 
 \subsection{\videberta{} Non-Convergence Diagnostics}
-During cross-backbone evaluation, \code{Fsoft-AIC/videberta-base}~\cite{tran2023videberta} failed our automated non-vacuous convergence gates across all runs (both default mixed precision and \texttt{fp32} with learning rate $10^{-5}$ and class weights) and was therefore quarantined from Table~\ref{tab:rq2_cross} in favor of \visobert{}. Inspecting the checkpoint state dictionary revealed an unexpected key \code{deberta.embeddings.word_embeddings._weight} alongside \code{word_embeddings.weight} (maximum absolute difference $2.0664$), and training loss plateaued near random cross-entropy ($\ln 3 \approx 1.099$ on \vihsd{}; $\ln 2 \approx 0.693$ on \victsd{}) with near-complete collapse of minority Class~1 (Offensive F1 $\le 3.09\%$). Table~\ref{tab:app_videberta} documents the four quarantined \texttt{fp32} runs for transparency.
+During cross-backbone evaluation, \code{Fsoft-AIC/videberta-base}~\cite{tran2023videberta} failed our automated non-vacuous convergence gates across all runs (both default mixed precision and \texttt{fp32} with learning rate $10^{-5}$ and class weights) and was therefore quarantined from Table~\ref{tab:rq2_cross} in favor of \visobert{}. Inspecting the checkpoint state dictionary revealed an unexpected legacy key \code{deberta.embeddings.word_embeddings._weight} alongside \code{word_embeddings.weight} (maximum absolute difference $2.0664$); however, our diagnostic log confirmed that \code{word_embeddings.weight} loaded normally and that the slow, near-random convergence ($\ln 3 \approx 1.099$ on \vihsd{}; $\ln 2 \approx 0.693$ on \victsd{}, with Class-1 Offensive F1 $\le 3.09\%$) stemmed from under-training under our standardized \texttt{fp32} (\texttt{lr = 1e-5}) plus inverse-frequency class-weighting protocol on unsegmented text. Table~\ref{tab:app_videberta} documents the four quarantined \texttt{fp32} runs for transparency.
 
 \input{tables/tab_appendix_diagnostics}
 
 \subsection{Seed-2026 Early-Epoch Selection Audit}
 Table~\ref{tab:app_seed2026} summarizes epoch selection across the three \phobert{} \method{} seeds on \vihsd{}, explaining the elevated Clean F1 standard deviation reported in Table~\ref{tab:rq1_multiseed}: Seed~2026 maximized the composite dev score at Epoch~1 despite reaching $69.13\%$ Dev Clean F1 at Epoch~5.
+
+\subsection{Baseline Execution and Latency Measurement Conditions}
+\label{app:latency_conditions}
+All runtime and latency measurements in Table~\ref{tab:rq1_multiseed} and Table~\ref{tab:rq4_matched500} were executed on a single NVIDIA A10G GPU (24\,GB VRAM, AWS \code{g5.xlarge}, PyTorch~2.16.0, HuggingFace \code{transformers}~5.27.1; without vLLM or TensorRT). Exact execution settings per system are:
+\begin{itemize}
+    \item \textbf{Encoder Classifiers and +\rulenorm{} (\code{scripts/eval.py}):} While training used \texttt{bf16} mixed precision (except \texttt{fp32} for \videberta{}), checkpoint evaluation and latency benchmarking run in \texttt{fp32} with \texttt{batch\_size = 64} (\texttt{16} for \videberta{}). Latency is timed via \code{torch.cuda.synchronize()} over the first 4 batches (256 samples; 2 warmup + 5 timed passes), with end-to-end latency combining CPU \rulenorm{} preprocessing (5 timed passes), word-to-subword tokenization, and the GPU forward pass.
+    \item \textbf{+\seqnorm{} (\code{bmd1905/vietnamese-correction-v2}):} Executed via \code{scripts/run_seq2seq_normalizer.py} (\code{AutoModelForSeq2SeqLM}) in \texttt{fp16} with \texttt{batch\_size = 32}, greedy decoding (\texttt{num\_beams = 1}), \texttt{max\_length = 256}, and \texttt{max\_new\_tokens = 256}, timed with \code{torch.cuda.synchronize()} across full \vihsd{} splits ($n = 6{,}680$) plus downstream \phobert{} classification (\texttt{batch\_size = 64}).
+    \item \textbf{+\llmnorm{} (\code{Qwen/Qwen2.5-7B-Instruct}):} Executed via \code{scripts/eval_llm_baseline.py} (\texttt{--task normalize}, \code{AutoModelForCausalLM}) in unquantized \texttt{bf16} with \texttt{batch\_size = 4}, greedy decoding (\texttt{do\_sample = False}), \texttt{max\_length = 1024}, and \texttt{max\_new\_tokens = 160} on Matched-500 ($n = 500$), plus downstream \phobert{} classification (\texttt{batch\_size = 64}).
+    \item \textbf{Direct LLMs (\code{Qwen/Qwen2.5-7B-Instruct} Zero-/Few-Shot; \code{meta-llama/Meta-Llama-3-8B-Instruct} Few-Shot):} Executed via \code{scripts/eval_llm_baseline.py} (\texttt{--task classify}) in unquantized \texttt{bf16} with \texttt{batch\_size = 4} (125 batches on Matched-500), left padding, greedy decoding (\texttt{do\_sample = False}), \texttt{max\_length = 1024}, and \texttt{max\_new\_tokens = 96}, timed with \code{torch.cuda.synchronize()} and parsed via structured JSON extraction with regex fallback.
+\end{itemize}
+
+\subsection{Cross-Dataset ERASER Faithfulness Summary}
+\label{app:eraser}
+Table~\ref{tab:app_eraser} reports ERASER Comprehensiveness and Sufficiency ($n=300$ first samples of Clean and \code{compound_attack_s3}, seed~42) across all converged Dataset $\times$ Backbone settings, complementing Table~\ref{tab:rq3_ablation}.
+
+\begin{table}[t]
+\centering
+\caption{Cross-dataset and cross-backbone ERASER faithfulness (seed~42, $n=300$ on Clean and \code{compound_attack_s3}). Standard and \advtrain{} use post-hoc $\text{Gradient}\times\text{Input}$; \method{} uses intrinsic sigmoid masks.}
+\label{tab:app_eraser}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllrrrr}
+\toprule
+Dataset & Backbone & Method & Clean Comp.\ ($\uparrow$) & Clean Suff.\ ($\downarrow$) & Adv Comp.\ ($\uparrow$) & Adv Suff.\ ($\downarrow$) \\
+\midrule
+\multirow{5}{*}{\vihsd{}} & \multirow{2}{*}{\xlmr{}} & Standard & 0.1155 & 0.2188 & 0.1742 & 0.3183 \\
+ &  & \method{} & 0.0522 & 0.2273 & 0.0963 & 0.1878 \\
+\cmidrule(lr){2-7}
+ & \multirow{2}{*}{\visobert{}} & Standard & 0.1027 & 0.1321 & 0.1696 & 0.2330 \\
+ &  & \method{} & 0.0775 & 0.1836 & 0.1014 & 0.2384 \\
+\midrule
+\multirow{7}{*}{\victsd{}} & \multirow{3}{*}{\phobert{}} & Standard & 0.0410 & 0.1248 & 0.0795 & 0.2423 \\
+ &  & \advtrain{} & 0.0384 & 0.1788 & 0.0883 & 0.0875 \\
+ &  & \method{} & 0.0543 & 0.1002 & 0.0820 & 0.0882 \\
+\cmidrule(lr){2-7}
+ & \multirow{2}{*}{\xlmr{}} & Standard & 0.0440 & 0.2169 & 0.0791 & 0.0648 \\
+ &  & \method{} & 0.0443 & 0.1600 & 0.0627 & 0.1359 \\
+\cmidrule(lr){2-7}
+ & \multirow{2}{*}{\visobert{}} & Standard & 0.0446 & 0.1155 & 0.0375 & 0.1083 \\
+ &  & \method{} & 0.0524 & 0.1552 & 0.0832 & 0.1329 \\
+\midrule
+\multirow{3}{*}{\vsfc{}} & \multirow{3}{*}{\phobert{}} & Standard & 0.1556 & 0.4497 & 0.3104 & 0.4138 \\
+ &  & \advtrain{} & 0.1476 & 0.5039 & 0.2084 & 0.4194 \\
+ &  & \method{} & 0.1853 & 0.4703 & 0.1761 & 0.4412 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Baseline Prompts and Matched-500 Sampling Details}
+\label{app:baseline_prompts}
+\paragraph{Matched-500 Subset.} The Matched-500 benchmark evaluates the first $500$ instances of \vihsd{} test (\texttt{[:500]}), yielding $421$ Clean ($84.2\%$), $34$ Offensive ($6.8\%$), and $45$ Hate ($9.0\%$) samples (closely tracking the full $6{,}680$-sample test distribution: $83.1\%$ / $6.6\%$ / $10.3\%$).
+\paragraph{LLM Prompt Templates.} For \emph{+\llmnorm{}}, \code{Qwen2.5-7B-Instruct} receives the Vietnamese system instruction (\emph{``Bạn là bộ chuẩn hóa văn bản tiếng Việt... Chỉ trả về đúng câu đã chuẩn hóa, không giải thích.''}) with the raw noisy comment as the user turn. For direct classification, \code{Qwen2.5-7B-Instruct} and \code{Llama-3-8B-Instruct} receive the \vihsd{} label schema (\texttt{0: CLEAN, 1: OFFENSIVE, 2: HATE}) and JSON output constraint (\texttt{\{"label": <int>, "evidence": [...]\}}); few-shot runs prepend three class-balanced Vietnamese demonstration turns (one Clean, one Offensive, one Hate) from \code{scripts/eval_llm_baseline.py}.

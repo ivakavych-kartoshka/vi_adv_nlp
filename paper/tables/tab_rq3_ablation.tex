@@ -1,6 +1,6 @@
 \begin{table}[t]
 \centering
-\caption{RQ3 component ablation and ERASER faithfulness on \vihsd{} (\phobert{}, seed 42). Higher Comprehensiveness ($\uparrow$) and lower Sufficiency ($\downarrow$) indicate more faithful rationales. Gold span IoU is omitted because \vihsd{} has no token-level rationale annotations.}
+\caption{RQ3 component ablation and ERASER faithfulness on \vihsd{} (\phobert{}, seed 42; faithfulness measured on the first $n=300$ samples of Clean and \code{compound_attack_s3}). Higher Comprehensiveness ($\uparrow$) and lower Sufficiency ($\downarrow$) indicate more faithful rationales; Standard and \advtrain{} use post-hoc $\text{Gradient}\times\text{Input}$ attributions whereas \method{} variants use intrinsic sigmoid masks. Gold span IoU is omitted because \vihsd{} has no token-level rationale annotations.}
 \label{tab:rq3_ablation}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lrrrrrrr}

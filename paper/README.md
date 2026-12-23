@@ -21,7 +21,6 @@ vi_adv_nlp_springer_lnns/
 │   ├── 05_results.tex                # RQ1-RQ4 quantitative results
 │   ├── 06_analysis_discussion.tex    # Natural Noisy 3-subgroup analysis, Seed-2026 dynamics, limitations
 │   ├── 07_conclusion.tex             # Summary and future directions
-│   ├── 08_credits.tex                # Springer LNCS v2.25 Acknowledgments & Competing Interests
 │   └── 09_appendix.tex               # Appendix: ViDeBERTa convergence diagnostics & Seed-2026 audit
 ├── tables/
 │   ├── tab_rq1_rq2_multiseed.tex     # Table 1: Multi-seed ViHSD robustness & latency
@@ -53,5 +52,5 @@ vi_adv_nlp_springer_lnns/
 2. Run `make pdf`.
 
 ## Pre-Submission Checklist
-- Replace placeholder author names, ORCIDs, affiliations, and acknowledgments in `main.tex` and `sections/08_credits.tex`.
-- Double-check co-author lists marked with `% VERIFY_BIB` in `bib/references.bib` against the publisher DOIs before camera-ready submission.
+- Replace placeholder author names, ORCIDs, and affiliations in \main.tex\ for camera-ready submission.
+- Co-author lists and page numbers in \ib/references.bib\ have been verified against ACL Anthology entries.

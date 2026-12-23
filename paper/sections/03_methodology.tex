@@ -7,7 +7,7 @@ Fig.~\ref{fig:framework} summarizes the training and inference pipeline of \ours
 \centering
 \includegraphics[width=\textwidth]{figures/fig1_framework.pdf}
 \Description{Block diagram of the EvidRobust training pipeline showing clean and perturbed views feeding a shared Transformer encoder with classifier and evidence heads under a four-term joint loss, followed by the low-latency EvidRobust plus RuleNorm inference pipeline taking 0.78 ms per sample.}
-\caption{Overview of \ours{}. During training (top), a shared encoder processes paired clean ($x$) and perturbed ($\tilde{x}$) views to jointly optimize classification, prediction consistency, word-level evidence alignment, and rationale sparsity. At inference (bottom), a $+0.024$\,ms deterministic CPU normalizer (\rulenorm{}) precedes a single GPU encoder pass ($0.758$\,ms on an NVIDIA A10G).}
+\caption{Overview of \ours{}. During training (top), a shared encoder outputs subword states $H$, from which a rationale head produces token mask $m$ for evidence-weighted pooling prior to classification, optimizing four complementary objectives. At inference (bottom), a $+0.0235$\,ms CPU normalizer (\rulenorm{}) precedes a single GPU encoder pass ($0.758$\,ms; $0.776$\,ms / $0.78$\,ms measured end-to-end on an NVIDIA A10G).}
 \label{fig:framework}
 \end{figure}
 
@@ -16,21 +16,19 @@ To reflect realistic social media evasion tactics while preserving human readabi
 \begin{enumerate}
     \item \textbf{Diacritic Drop (\code{diacritic_drop}):} Strips Vietnamese tonal and vowel marks from a severity-controlled proportion of tokens, mimicking rapid mobile typing without an IME.
     \item \textbf{Diacritic Swap (\code{diacritic_swap}):} Replaces valid diacritics with alternative Vietnamese tonal or vowel marks, creating orthographically plausible distractors that disrupt subword embeddings.
-    \item \textbf{Teencode / Phonetic (\code{teencode_phonetic}):} Maps standard Vietnamese syllables to common youth slang and phonetic abbreviations (e.g., consonant/vowel simplifications such as \emph{kh\^ong} $\to$ \emph{ko}, \emph{duoc} $\to$ \emph{dc}).
+    \item \textbf{Teencode / Phonetic (\code{teencode_phonetic}):} Maps standard Vietnamese syllables to common youth slang and phonetic abbreviations (e.g., consonant/vowel simplifications such as \emph{không} $\to$ \emph{ko}, \emph{được} $\to$ \emph{dc}).
     \item \textbf{Obfuscation / Leetspeak (\code{obfuscation_leetspeak}):} Injects digit-to-letter substitutions, separator punctuation, and character elongation commonly used to evade keyword filters.
     \item \textbf{Compound Attack (\code{compound_attack}):} Sequentially composes multiple active single-family perturbations on the same utterance, representing the hardest realistic evasion regime.
 \end{enumerate}
 
+To prevent surface-rule memorization between training augmentation and test evaluation, all training runs use the \code{train} perturbation profile (\texttt{transform\_profile = train} in all 39 run configurations), while all fixed adversarial test splits in \code{data/adv/} are generated with the disjoint \code{test} profile (\texttt{--profile test}, base seed $42$). Specifically, the \code{train} vs.\ \code{test} profiles partition: (i) even- vs.\ odd-indexed \code{teencode} variants per lexicon entry; (ii) disjoint phonetic onset substitutions (\emph{ph/qu/gi/kh/nh} vs.\ \emph{tr/ngh/th/d/c}); (iii) disjoint leetspeak mappings (\texttt{a->4, e->3, o->0} vs.\ \texttt{a->@, i->1, s->5, t->7}) and word separators (\texttt{., \_} vs.\ \texttt{-, *, /}); and (iv) disjoint target tone indices (\emph{huyền, sắc, nặng} vs.\ \emph{ngang, hỏi, ngã}).
+
 For our \emph{strict unseen holdout} audit (RQ2), when holding out a target family (e.g., \code{obfuscation_leetspeak}), we exclude it from both standalone augmentation and the internal sub-transform pool of \code{compound_attack}, guaranteeing zero training leakage.
 
 \subsection{Evidence-Aligned Robust Training (\method{})}
-Given a training instance $(x, y)$ with label $y \in \{0, \dots, C-1\}$, we sample a perturbed view $\tilde{x}$ from the allowed attack families. Both $x$ and $\tilde{x}$ pass through a shared Transformer encoder $f_\theta$ (with dropout $0.1$ and maximum sequence length $256$). Subword token representations are aggregated into word-level representations via mean pooling (\code{word_agg = mean}), feeding two lightweight heads:
-\begin{itemize}
-    \item A \textbf{classification head} producing predictive distributions $p_\theta(y \mid x)$ and $p_\theta(y \mid \tilde{x})$.
-    \item A \textbf{word-level evidence head} producing normalized importance scores $e_\theta(x)$ and $e_\theta(\tilde{x})$ over words in the utterance.
-\end{itemize}
+Given a training instance $(x, y)$ with label $y \in \{0, \dots, C-1\}$, we sample a perturbed view $\tilde{x}$ from the allowed attack families. Both $x$ and $\tilde{x}$ pass through a shared Transformer encoder $f_\theta$ (dropout $0.1$, maximum sequence length $256$) to yield subword hidden states $H(x) \in \mathbb{R}^{L \times d}$ and $H(\tilde{x}) \in \mathbb{R}^{\tilde{L} \times d}$, where in general $L \neq \tilde{L}$ due to subword fragmentation under perturbations. A two-layer rationale head ($\text{Linear} \to \tanh \to \text{Dropout} \to \text{Linear}$) predicts token-level importance scores $m(x) = \sigma(\mathrm{MLP}(H(x))) \odot M_x \in [0, 1]^L$ (zeroed on padding via attention mask $M_x$), which perform \emph{evidence-weighted pooling} $z(x) = \sum_{i=1}^L \tilde{m}_i(x) h_i(x)$ with $\tilde{m}_i(x) = m_i(x) / (\sum_{j=1}^L m_j(x) + \epsilon)$ before a linear classification head produces predictive distributions $p_\theta(y \mid x)$ and $p_\theta(y \mid \tilde{x})$.
 
-\noindent The joint training objective combines four complementary terms:
+To align rationales across differing subword lengths ($L \neq \tilde{L}$), subword scores $m(x)$ and $m(\tilde{x})$ are mean-pooled (\code{word_agg = mean}) over aligned word indices into word-level scores $w(x), w(\tilde{x}) \in [0, 1]^W$, with binary validity indicator $v_u \in \{0, 1\}$ marking words present in both views. The joint training objective combines four complementary terms:
 \begin{equation}
 \label{eq:loss}
 \mathcal{L}(\theta) = \mathcal{L}_{\mathrm{cls}}(x, \tilde{x}, y)
@@ -38,15 +36,14 @@ Given a training instance $(x, y)$ with label $y \in \{0, \dots, C-1\}$, we samp
 + \beta\,\mathcal{L}_{\mathrm{evid}}(x, \tilde{x})
 + \gamma\,\mathcal{L}_{\mathrm{sparse}}(x, \tilde{x}),
 \end{equation}
-where:
-\begin{itemize}
-    \item \textbf{Class-Weighted Supervised Loss ($\mathcal{L}_{\mathrm{cls}}$):} Balances clean and perturbed cross-entropy with $\lambda_{\mathrm{sup}} = 0.5$ and inverse-frequency class weights (\code{use_class_weights = true}) to prevent minority-class collapse on skewed moderation datasets (e.g., Class~1 Offensive comprises only $6.6\%$ of \vihsd{} test instances).
-    \item \textbf{Prediction Consistency ($\mathcal{L}_{\mathrm{cons}}$, $\alpha = 0.5$):} Penalizes divergence between $p_\theta(y \mid x)$ and $p_\theta(y \mid \tilde{x})$, stabilizing label assignments across severity shifts.
-    \item \textbf{Word-Level Evidence Alignment ($\mathcal{L}_{\mathrm{evid}}$, $\beta = 0.3$):} Aligns the word-level importance distributions $e_\theta(x)$ and $e_\theta(\tilde{x})$ across clean and perturbed views so the model anchors decisions on invariant toxic/sentiment cues rather than surface spelling artifacts.
-    \item \textbf{Rationale Sparsity ($\mathcal{L}_{\mathrm{sparse}}$, $\gamma = 0.05$):} Encourages compact, selective word attributions, directly improving explanation sufficiency under ERASER evaluation.
-\end{itemize}
-
-Checkpoint selection tracks validation performance across both clean and moderate compound adversarial views (\code{dev_adv_compound_s2}) using the composite selection score recorded each epoch.
+defined explicitly as:
+\begin{align}
+\mathcal{L}_{\mathrm{cls}} &= \tfrac{1}{2}\big[\mathrm{CE}_{\mathbf{w}}(p_\theta(\cdot \mid x), y) + \mathrm{CE}_{\mathbf{w}}(p_\theta(\cdot \mid \tilde{x}), y)\big], \\
+\mathcal{L}_{\mathrm{cons}} &= \tfrac{1}{2}\big[\mathrm{KL}(p_\theta(\cdot \mid x)\,\|\,p_\theta(\cdot \mid \tilde{x})) + \mathrm{KL}(p_\theta(\cdot \mid \tilde{x})\,\|\,p_\theta(\cdot \mid x))\big], \\
+\mathcal{L}_{\mathrm{evid}} &= \frac{\sum_{u=1}^{W} v_u\,\big(w_u(x) - w_u(\tilde{x})\big)^2}{\max\!\big(\sum_{u=1}^{W} v_u,\, 1\big)}, \\
+\mathcal{L}_{\mathrm{sparse}} &= \tfrac{1}{2}\!\left(\frac{\sum_{i=1}^{L} m_i(x) M_{x,i}}{\max(\sum_{i} M_{x,i}, 1)} + \frac{\sum_{i=1}^{\tilde{L}} m_i(\tilde{x}) M_{\tilde{x},i}}{\max(\sum_{i} M_{\tilde{x},i}, 1)}\right),
+\end{align}
+with weights $\alpha = 0.5$, $\beta = 0.3$, $\gamma = 0.05$, and inverse-frequency class weights $\mathbf{w}$ (\code{use_class_weights = true}) to prevent minority-class collapse (e.g., Class~1 Offensive comprises $6.6\%$ of \vihsd{} test). An optional gold-span BCE branch ($\lambda_{\mathrm{sup}}\mathcal{L}_{\mathrm{sup}}$ with default $\lambda_{\mathrm{sup}} = 0.5$) exists in our codebase for datasets with human span annotations, and is inactive ($\mathcal{L}_{\mathrm{sup}} = 0$) on \vihsd{}, \victsd{}, and \vsfc{} because none provide token-level rationale labels. Checkpoint selection maximizes the composite validation score $\tfrac{1}{2}(\text{Dev Clean F1} + \text{Dev Adv Compound-S2 F1})$ recorded each epoch.
 
 \subsection{Lightweight Deterministic Normalization (\rulenorm{})}
-While \method{} handles diacritic drops, diacritic swaps, and phonetic shifts effectively inside the encoder, aggressive character-level obfuscation (leetspeak digits, symbol insertions, and stretched characters) fragments subword vocabularies before semantic representation even begins. We therefore prepend \rulenorm{}, a deterministic CPU text pre-processor that reverses common leetspeak substitutions, strips adversarial symbol delimiters, collapses excessive character elongation, and normalizes high-confidence slang patterns. Measured directly on our evaluation pipeline, \rulenorm{} adds only $0.0235$\,ms/sample on CPU, keeping end-to-end inference at $0.776$\,ms/sample ($0.78$\,ms rounded)---virtually identical to a raw single-pass encoder ($0.77$\,ms).
+While \method{} handles diacritic drops, diacritic swaps, and phonetic shifts inside the encoder, aggressive character-level obfuscation fragments subword vocabularies before semantic representation begins. We therefore prepend \rulenorm{}, a deterministic CPU text pre-processor that reverses common leetspeak substitutions, strips adversarial symbol delimiters (\texttt{., \_, -, *}), collapses excessive character elongation, and normalizes high-confidence slang patterns. Note that because \rulenorm{} maps common Vietnamese leetspeak and slang tokens overlapping with our synthetic perturbation vocabulary, its synthetic obfuscation gains represent \emph{in-spec} normalization performance; we analyze out-of-spec natural noise behavior in Sec.~\ref{sec:analysis}. Averaged across the three \vihsd{} \method{} seeds on full test ($n=6{,}680$), \rulenorm{} adds $0.0232$\,ms/sample on CPU ($0.0235$\,ms on seed~42; $0.0223$\,ms on Matched-500), yielding a separately timed end-to-end inference latency of $0.776$\,ms/sample on seed~42 ($0.777$\,ms 3-seed mean, rounded to $0.78$\,ms) compared to $0.77$\,ms for the raw encoder pass.
