@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+System & $n$ & Clean & Drop & Swap & Teen. & Obf. & Comp. & Avg S3 & Lat.(ms) & Slowdown \\
+\midrule
+PhoBERT Standard s42 & 500 & 68.86 & 58.33 & 39.74 & 63.16 & 54.23 & 43.11 & 51.72 & 0.77 & 1.00x \\
++RuleNorm & 500 & 68.07 & 58.09 & 40.1 & 64.04 & 61.39 & 46.39 & 54.0 & 0.773 & 1.00x \\
++Seq2SeqNorm & 500 & 68.86 & 55.83 & 42.67 & 60.37 & 57.68 & 46.86 & 52.68 & 37.825 & 49.12x \\
++LLM-Norm Qwen2.5 & 500 & 68.86 & 53.99 & 47.28 & 59.77 & 61.79 & 54.68 & 55.5 & 340.179 & 441.79x \\
+AdvTrain s42 & 500 & 65.21 & 60.67 & 43.83 & 60.41 & 52.49 & 44.79 & 52.44 & 0.77 & 1.00x \\
+EvidRobust s42 & 500 & 67.72 & 59.86 & 49.12 & 64.43 & 53.73 & 45.33 & 54.49 & 0.77 & 1.00x \\
+EvidRobust+RuleNorm s42 & 500 & 66.75 & 61.36 & 48.0 & 64.78 & 62.34 & 50.94 & 57.48 & 0.776 & 1.01x \\
+Qwen2.5-7B Zero-Shot & 500 & 33.05 & 26.1 & 12.72 & 26.94 & 12.89 & 11.21 & 17.97 & 321.292 & 417.26x \\
+Qwen2.5-7B Few-Shot & 500 & 39.06 & 30.93 & 20.63 & 32.88 & 18.97 & 16.67 & 24.01 & 333.804 & 433.51x \\
+Llama-3-8B Few-Shot & 500 & 41.75 & 35.0 & 35.15 & 39.63 & 30.34 & 27.68 & 33.56 & 493.968 & 641.52x \\
+\bottomrule
+\end{tabular}
+\caption{Matched-500 RQ4 robustness and end-to-end latency comparison on ViHSD.}
+\end{table*}

@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+variant & clean\_f1 & avg\_s3\_f1 & compound\_s3\_f1 & clean\_comp & clean\_suff & adv\_comp & adv\_suff & clean\_iou & adv\_iou \\
+\midrule
+Standard & 66.61 & 50.63 & 44.79 & 0.128 & 0.1569 & 0.1769 & 0.304 & - & - \\
+AdvTrain & 65.98 & 52.46 & 46.07 & 0.1136 & 0.1694 & 0.1265 & 0.1248 & - & - \\
+EvidRobust (Full) & 66.22 & 54.24 & 48.0 & 0.0754 & 0.0969 & 0.0969 & 0.0867 & - & - \\
+w/o Consistency (alpha=0) & 66.41 & 52.84 & 46.09 & 0.1091 & 0.1077 & 0.0956 & 0.1296 & - & - \\
+w/o Evidence Align (beta=0) & 65.79 & 54.12 & 47.6 & 0.076 & 0.1121 & 0.0997 & 0.0975 & - & - \\
+w/o Sparsity (gamma=0) & 66.4 & 54.67 & 48.18 & 0.0611 & 0.1566 & 0.0807 & 0.2087 & - & - \\
+\bottomrule
+\end{tabular}
+\caption{RQ3 ablation study and ERASER faithfulness metrics on ViHSD.}
+\end{table*}

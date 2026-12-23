@@ -1,0 +1,15 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+run & holdout\_audit\_label & n\_eval & clean\_f1 & obfuscation\_s3\_f1 & compound\_s3\_f1 & avg\_s3\_f1 \\
+\midrule
+Full EvidRobust (seen all) & full\_seen & 6680 & 66.22 & 53.01 & 48.0 & 54.24 \\
+Holdout Compound (s42) & holdout\_compound & 6680 & 66.2 & 54.51 & 49.77 & 55.48 \\
+Holdout Obfuscation (old s42) & standalone-only & 6680 & 65.78 & 53.04 & 48.5 & 54.4 \\
+Holdout Obfuscation Strict (s42) & strict holdout & 6680 & 66.2 & 51.07 & 46.69 & 54.03 \\
+\bottomrule
+\end{tabular}
+\caption{Unseen transformation holdout audit comparing standalone-only vs. strict holdout.}
+\end{table*}

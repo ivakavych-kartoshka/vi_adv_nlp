@@ -1,0 +1,21 @@
+{
+  "total_clean_test": 6680,
+  "natural_noisy_count": 1359,
+  "natural_noisy_pct": 20.34,
+  "standard_clean_count": 5321,
+  "standard_clean_pct": 79.66,
+  "categories": {
+    "no_diacritics": {
+      "count": 245,
+      "pct_of_total": 3.67
+    },
+    "teencode": {
+      "count": 920,
+      "pct_of_total": 13.77
+    },
+    "obfuscation_elongation": {
+      "count": 283,
+      "pct_of_total": 4.24
+    }
+  }
+}
