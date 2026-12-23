@@ -1,6 +1,6 @@
 """Matched-500 RQ4 Evaluation & End-to-End Latency Comparison on ViHSD.
 Fixes the n_eval mismatch trap by evaluating all systems on the exact same first 500 samples
-of vihsd_test.jsonl, asserting 100% y_true alignment, computing end-to-end GPU latency & slowdown,
+of vihsd_test.jsonl, asserting 100% y_true alignment, reconciling Clean vs. Avg-S3 GPU latency,
 and running paired bootstrap significance tests (B=10000, seed=42).
 """
 
@@ -56,53 +56,59 @@ def _measure_rulenorm_cpu_ms(texts: List[str], repeats: int = 3) -> float:
     return (elapsed / max(len(texts) * repeats, 1)) * 1000.0
 
 
-def _extract_total_latency(
+def _extract_latencies(
     eval_data: Dict[str, Any],
     kind: str,
     seq2seq_lat_path: Optional[Path] = None,
     llm_norm_lat_path: Optional[Path] = None,
     rulenorm_cpu_ms: float = 0.0,
-) -> Optional[float]:
+    fallback_cls_ms: Optional[float] = None,
+) -> Dict[str, Optional[float]]:
+    """Return consistent dict with `clean_ms` and `s3_e2e_ms` + reconciliation source."""
     lat = eval_data.get("latency", {})
     if kind == "direct":
         val = lat.get("end_to_end_ms_per_sample", lat.get("ms_per_sample"))
-        return float(val) if val is not None else None
+        v = float(val) if val is not None else None
+        return {"clean_ms": v, "s3_e2e_ms": v}
 
     if kind == "rulenorm":
         if "end_to_end_ms_per_sample" in lat:
-            return float(lat["end_to_end_ms_per_sample"])
+            v = float(lat["end_to_end_ms_per_sample"])
+            return {"clean_ms": v, "s3_e2e_ms": v}
         base = lat.get("ms_per_sample")
         if base is not None:
-            return float(base) + rulenorm_cpu_ms
-        return None
+            v = float(base) + rulenorm_cpu_ms
+            return {"clean_ms": v, "s3_e2e_ms": v}
+        return {"clean_ms": None, "s3_e2e_ms": None}
 
     if kind == "seq2seq_norm":
-        cls_ms = float(lat.get("end_to_end_ms_per_sample", lat.get("ms_per_sample", 0.0)))
+        cls_raw = lat.get("end_to_end_ms_per_sample", lat.get("ms_per_sample", fallback_cls_ms))
+        cls_ms = float(cls_raw) if cls_raw is not None else 0.0
         if seq2seq_lat_path and seq2seq_lat_path.exists():
             sdata = _load_json(seq2seq_lat_path).get("ms_per_sample", {})
             s3_vals = [float(v) for k, v in sdata.items() if k.endswith("_s3")]
             norm_ms = _mean(s3_vals) if s3_vals else _mean([float(v) for v in sdata.values()])
-            return norm_ms + cls_ms
-        return None
+            return {"clean_ms": cls_ms, "s3_e2e_ms": norm_ms + cls_ms}
+        return {"clean_ms": None, "s3_e2e_ms": None}
 
     if kind == "llm_norm":
-        cls_ms = float(lat.get("end_to_end_ms_per_sample", lat.get("ms_per_sample", 0.0)))
+        cls_raw = lat.get("end_to_end_ms_per_sample", lat.get("ms_per_sample", fallback_cls_ms))
+        cls_ms = float(cls_raw) if cls_raw is not None else 0.0
         if llm_norm_lat_path and llm_norm_lat_path.exists():
             ldata = _load_json(llm_norm_lat_path).get("ms_per_sample", {})
             s3_vals = [float(v) for k, v in ldata.items() if k.endswith("_s3")]
             norm_ms = _mean(s3_vals) if s3_vals else _mean([float(v) for v in ldata.values()])
-            return norm_ms + cls_ms
-        return None
+            return {"clean_ms": cls_ms, "s3_e2e_ms": norm_ms + cls_ms}
+        return {"clean_ms": None, "s3_e2e_ms": None}
 
     if kind == "llm_classify":
+        clean_ms = float(lat["ms_per_sample"]) if "ms_per_sample" in lat else None
         adv = eval_data.get("adversarial", {})
         s3_lat = [float(adv[sp]["ms_per_sample"]) for _, sp in S3_SPLITS if sp in adv and "ms_per_sample" in adv[sp]]
-        if s3_lat:
-            return _mean(s3_lat)
-        val = lat.get("ms_per_sample")
-        return float(val) if val is not None else None
+        s3_ms = _mean(s3_lat) if s3_lat else clean_ms
+        return {"clean_ms": clean_ms, "s3_e2e_ms": s3_ms}
 
-    return None
+    return {"clean_ms": None, "s3_e2e_ms": None}
 
 
 def _compute_split_f1_from_preds(
@@ -143,10 +149,17 @@ def run_matched500_eval(
     y_true_ref = [int(r["label"]) for r in clean_records]
     rulenorm_cpu_ms = _measure_rulenorm_cpu_ms([r["text"] for r in clean_records])
 
+    std_eval_path = runs_dir / "phobert_standard_s42" / "eval_results.json"
+    std_cls_ms: Optional[float] = None
+    if std_eval_path.exists():
+        std_lat = _load_json(std_eval_path).get("latency", {})
+        val = std_lat.get("end_to_end_ms_per_sample", std_lat.get("ms_per_sample"))
+        std_cls_ms = float(val) if val is not None else None
+
     specs: List[Dict[str, Any]] = [
         {
             "name": "PhoBERT Standard s42",
-            "eval_json": runs_dir / "phobert_standard_s42" / "eval_results.json",
+            "eval_json": std_eval_path,
             "pred_json": runs_dir / "phobert_standard_s42" / "eval_results_predictions.json",
             "lat_kind": "direct",
         },
@@ -209,6 +222,7 @@ def run_matched500_eval(
     rows: List[Dict[str, Any]] = []
     preds_by_sys: Dict[str, Dict[str, List[int]]] = {}
     excluded: List[Dict[str, str]] = []
+    latency_reconciliation: List[Dict[str, Any]] = []
 
     for sp in specs:
         ej: Path = sp["eval_json"]
@@ -268,20 +282,38 @@ def run_matched500_eval(
             excluded.append({"system": sp["name"], "reason": collapsed_reason})
             continue
 
-        lat_ms = _extract_total_latency(
+        lats = _extract_latencies(
             edata,
             sp["lat_kind"],
             seq2seq_lat_path=seq2seq_latency_json,
             llm_norm_lat_path=llm_norm_latency_json,
             rulenorm_cpu_ms=rulenorm_cpu_ms,
+            fallback_cls_ms=std_cls_ms,
         )
-        row["Latency (ms/sample)"] = round(lat_ms, 3) if lat_ms is not None else ""
+        s3_lat_ms = lats["s3_e2e_ms"]
+        clean_lat_ms = lats["clean_ms"]
+        row["Clean Lat (ms)"] = round(clean_lat_ms, 2) if clean_lat_ms is not None else ""
+        row["Latency (ms/sample)"] = round(s3_lat_ms, 2) if s3_lat_ms is not None else ""
         row["Slowdown vs Ours"] = ""
         rows.append(row)
         if sys_preds:
             preds_by_sys[sp["name"]] = sys_preds
 
-    # Compute Slowdown vs EvidRobust s42
+        if sp["lat_kind"] in ("llm_classify", "seq2seq_norm", "llm_norm"):
+            latency_reconciliation.append(
+                {
+                    "system": sp["name"],
+                    "source_file": str(ej),
+                    "clean_latency_ms": round(clean_lat_ms, 3) if clean_lat_ms is not None else None,
+                    "avg_s3_end_to_end_latency_ms": round(s3_lat_ms, 3) if s3_lat_ms is not None else None,
+                    "formula": (
+                        "mean_{m in S3}(adversarial[m].ms_per_sample)"
+                        if sp["lat_kind"] == "llm_classify"
+                        else "mean_{m in S3}(norm_ms[m]) + classifier_ms"
+                    ),
+                }
+            )
+
     ours_lat = next(
         (r["Latency (ms/sample)"] for r in rows if r["system"] == "EvidRobust s42" and r["Latency (ms/sample)"] != ""),
         None,
@@ -291,28 +323,21 @@ def run_matched500_eval(
             if r["Latency (ms/sample)"] != "":
                 r["Slowdown vs Ours"] = f"{float(r['Latency (ms/sample)']) / float(ours_lat):.2f}x"
 
-    # Paired bootstrap B=10000 comparisons
     significance: Dict[str, Any] = {}
-    ours_candidates = ["EvidRobust s42", "EvidRobust+RuleNorm s42"]
-    baseline_candidates = ["+LLM-Norm Qwen2.5", "+Seq2SeqNorm"]
-    for ours_name in ours_candidates:
+    for ours_name in ("EvidRobust s42", "EvidRobust+RuleNorm s42"):
         if ours_name not in preds_by_sys:
             continue
-        for base_name in baseline_candidates:
+        for base_name in ("+LLM-Norm Qwen2.5", "+Seq2SeqNorm"):
             if base_name not in preds_by_sys:
                 continue
             pair_key = f"{ours_name}__vs__{base_name}"
             pair_res: Dict[str, Any] = {}
-            concat_y: List[int] = []
-            concat_a: List[int] = []
-            concat_b: List[int] = []
+            concat_y, concat_a, concat_b = [], [], []
             for _, split_key in S3_SPLITS:
                 if split_key in preds_by_sys[ours_name] and split_key in preds_by_sys[base_name]:
                     pa = preds_by_sys[base_name][split_key]
                     pb = preds_by_sys[ours_name][split_key]
-                    boot = paired_bootstrap_f1(
-                        y_true_ref, pa, pb, n_resamples=bootstrap_resamples, seed=seed
-                    )
+                    boot = paired_bootstrap_f1(y_true_ref, pa, pb, n_resamples=bootstrap_resamples, seed=seed)
                     pair_res[split_key] = {
                         "delta": boot["diff_b_minus_a"],
                         "p_value": boot["bootstrap_p"],
@@ -339,6 +364,8 @@ def run_matched500_eval(
     payload = {
         "dataset": "vihsd",
         "n_eval": n_samples,
+        "latency_metric_standard": "End-to-End S3 Latency (ms/sample): mean over the 5 S3 attack splits for LLMs/normalizers + downstream classifier forward pass.",
+        "latency_reconciliation": latency_reconciliation,
         "rulenorm_cpu_ms_per_sample": round(rulenorm_cpu_ms, 4),
         "bootstrap_resamples": bootstrap_resamples,
         "seed": seed,
@@ -356,10 +383,16 @@ def run_matched500_eval(
     return payload
 
 
+def _fmt2(val: Any) -> str:
+    if val == "" or val is None:
+        return "-"
+    return f"{float(val):.2f}"
+
+
 def _write_rq4_tables(rows: List[Dict[str, Any]], out_dir: Path) -> None:
     cols = [
         "system", "n_eval", "Clean", "Drop", "Swap", "Teencode", "Obfusc.",
-        "Compound", "Avg S3", "Latency (ms/sample)", "Slowdown vs Ours",
+        "Compound", "Avg S3", "Clean Lat (ms)", "Latency (ms/sample)", "Slowdown vs Ours", "predictions_verified",
     ]
     csv_path = out_dir / "table_rq4_matched500_latency.csv"
     with open(csv_path, "w", encoding="utf-8", newline="") as f:
@@ -372,13 +405,38 @@ def _write_rq4_tables(rows: List[Dict[str, Any]], out_dir: Path) -> None:
     with open(tex_path, "w", encoding="utf-8") as f:
         f.write("\\begin{table*}[t]\n\\centering\n\\small\n")
         f.write("\\begin{tabular}{lrrrrrrrrrr}\n\\toprule\n")
-        f.write("System & $n$ & Clean & Drop & Swap & Teen. & Obf. & Comp. & Avg S3 & Lat.(ms) & Slowdown \\\\\n\\midrule\n")
+        f.write("System & $n$ & Clean & Drop & Swap & Teen. & Obf. & Comp. & Avg S3 & S3 Lat. (ms) & Slowdown \\\\\n\\midrule\n")
         for r in rows:
-            vals = [str(r.get(c, "-")) if r.get(c, "") != "" else "-" for c in cols]
-            vals[0] = vals[0].replace("_", "\\_")
+            sys_name = str(r["system"]).replace("_", "\\_")
+            if not r.get("predictions_verified", True):
+                sys_name = f"{sys_name}$^\\dagger$"
+            slow = str(r.get("Slowdown vs Ours", "-"))
+            if slow.endswith("x"):
+                slow = f"{slow[:-1]}$\\times$"
+            vals = [
+                sys_name,
+                str(r.get("n_eval", "-")),
+                _fmt2(r.get("Clean")),
+                _fmt2(r.get("Drop")),
+                _fmt2(r.get("Swap")),
+                _fmt2(r.get("Teencode")),
+                _fmt2(r.get("Obfusc.")),
+                _fmt2(r.get("Compound")),
+                _fmt2(r.get("Avg S3")),
+                _fmt2(r.get("Latency (ms/sample)")),
+                slow if slow else "-",
+            ]
             f.write(" & ".join(vals) + " \\\\\n")
-        f.write("\\bottomrule\n\\end{tabular}\n")
-        f.write("\\caption{Matched-500 RQ4 robustness and end-to-end latency comparison on ViHSD.}\n")
+        f.write("\\bottomrule\n")
+        f.write(
+            "\\multicolumn{11}{p{0.96\\textwidth}}{\\footnotesize "
+            "S3 Lat.\\ reports mean end-to-end latency across the 5 S3 attack splits (including normalizer/LLM generation); "
+            "see \\texttt{rq4\\_matched500.json} for clean-split latencies. "
+            "$^\\dagger$ Legacy LLM baseline logs lack per-sample \\texttt{y\\_true}/\\texttt{y\\_pred} arrays "
+            "(\\texttt{predictions\\_verified: false}); paired bootstrap tests are restricted to verified prediction systems.}\n"
+        )
+        f.write("\\end{tabular}\n")
+        f.write("\\caption{Matched-500 RQ4 robustness and end-to-end S3 latency comparison on ViHSD.}\n")
         f.write("\\end{table*}\n")
 
 

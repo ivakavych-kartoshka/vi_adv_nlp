@@ -208,6 +208,8 @@ class TestViAdvFinalPipeline(unittest.TestCase):
             self.assertEqual(res["stats"]["standard_clean_count"], 3)
             self.assertEqual(len(res["rows"]), 2)
             self.assertTrue((out_dir / "natural_noisy_samples20.jsonl").exists())
+            self.assertTrue((out_dir / "natural_noisy_subgroup_analysis.json").exists())
+            self.assertTrue((out_dir / "table_natural_noisy_subgroups.tex").exists())
 
     def test_evidence_annotation_merge_pack_and_iou(self) -> None:
         self.assertAlmostEqual(compute_evidence_iou(["ngu quá"], ["ngu", "quá."]), 1.0)
@@ -297,6 +299,8 @@ class TestViAdvFinalPipeline(unittest.TestCase):
 
             res = build_all_artifacts(runs_dir, data_dir, out_dir, bootstrap_resamples=50)
             self.assertEqual(len(res["quarantined"]), 1)
+            self.assertEqual(res["zero_lat_issues"], [])
+            self.assertEqual(res["latex_issues"], [])
             self.assertEqual(len(res["audit_rows"]), 2)
             s2026_row = next(r for r in res["audit_rows"] if r["seed"] == 2026)
             self.assertEqual(s2026_row["selected_epoch"], 1)

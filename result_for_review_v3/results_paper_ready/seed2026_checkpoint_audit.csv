@@ -1,0 +1,4 @@
+seed,run_dir,selected_epoch,dev_clean,dev_adv,best_dev_clean_epoch,best_dev_clean_f1,test_clean,test_avg_s3
+42,runs/vihsd/phobert_evidence_robust_s42,4,69.65,57.42,5,70.18,66.22,54.24
+123,runs/vihsd/phobert_evidence_robust_s123,5,68.98,54.02,5,68.98,66.15,53.60
+2026,runs/vihsd/phobert_evidence_robust_s2026,1,66.57,57.14,5,69.13,63.01,52.88

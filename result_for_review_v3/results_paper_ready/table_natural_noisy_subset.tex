@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+System & $n_{\text{noisy}}$ & $n_{\text{clean}}$ & Nat. Noisy F1 & Std. Clean F1 & Gap \\
+\midrule
+PhoBERT Standard s42 & 1359 & 5321 & 66.63 & 66.44 & -0.19 \\
+PhoBERT +RuleNorm s42 & 1359 & 5321 & 66.66 & 65.85 & -0.80 \\
+PhoBERT AdvTrain s42 & 1359 & 5321 & 67.48 & 65.24 & -2.23 \\
+PhoBERT EvidRobust s42 & 1359 & 5321 & 64.71 & 66.53 & +1.82 \\
+PhoBERT EvidRobust+RuleNorm s42 & 1359 & 5321 & 62.98 & 66.55 & +3.56 \\
+XLM-R Standard s42 & 1359 & 5321 & 61.98 & 63.02 & +1.04 \\
+XLM-R EvidRobust s42 & 1359 & 5321 & 63.69 & 63.30 & -0.38 \\
+XLM-R EvidRobust+RuleNorm s42 & 1359 & 5321 & 62.62 & 63.17 & +0.55 \\
+ViSoBERT Standard s42 & 1359 & 5321 & 65.82 & 65.54 & -0.28 \\
+ViSoBERT EvidRobust s42 & 1359 & 5321 & 66.75 & 64.95 & -1.80 \\
+ViSoBERT EvidRobust+RuleNorm s42 & 1359 & 5321 & 65.35 & 65.19 & -0.16 \\
+\bottomrule
+\end{tabular}
+\caption{Performance on naturally noisy vs. standard clean subsets of the original ViHSD test split.}
+\end{table}

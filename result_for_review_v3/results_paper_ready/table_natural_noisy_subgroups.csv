@@ -1,0 +1,51 @@
+system,seeds,subgroup,n,macro_f1,class_0_f1,class_1_f1,class_2_f1,pred_class2_count,benign_to_hate_fpr
+PhoBERT Standard,3,Overall Natural Noisy,1359,67.31 ± 0.74,89.66 ± 0.74,47.24 ± 1.23,65.02 ± 2.27,240.7,6.89 ± 0.10
+PhoBERT Standard,3,no_diacritics,245,53.71 ± 1.14,85.52 ± 0.52,15.87 ± 3.61,59.73 ± 2.00,65,14.72 ± 0.61
+PhoBERT Standard,3,teencode,920,69.45 ± 0.94,89.11 ± 1.15,51.97 ± 0.83,67.27 ± 2.96,169,6.07 ± 0.39
+PhoBERT Standard,3,obfuscation_elongation,283,60.99 ± 2.56,92.88 ± 0.84,34.09 ± 4.78,55.99 ± 2.15,23.3,3.95 ± 0.40
+PhoBERT Standard,3,Standard Clean,5321,65.76 ± 0.78,93.33 ± 0.27,43.75 ± 1.39,60.19 ± 0.79,562.3,4.00 ± 0.16
+PhoBERT AdvTrain,3,Overall Natural Noisy,1359,66.30 ± 1.30,88.45 ± 1.03,46.95 ± 0.98,63.52 ± 1.97,269.3,9.03 ± 1.39
+PhoBERT AdvTrain,3,no_diacritics,245,52.61 ± 0.32,82.32 ± 2.81,18.24 ± 5.54,57.28 ± 2.07,75.7,19.50 ± 5.25
+PhoBERT AdvTrain,3,teencode,920,68.26 ± 1.18,88.01 ± 0.83,51.19 ± 1.75,65.57 ± 1.33,186.7,8.10 ± 0.73
+PhoBERT AdvTrain,3,obfuscation_elongation,283,60.42 ± 2.34,92.06 ± 1.01,37.18 ± 4.37,52.02 ± 3.06,27.7,5.67 ± 1.14
+PhoBERT AdvTrain,3,Standard Clean,5321,65.54 ± 0.56,92.57 ± 0.26,43.92 ± 1.00,60.12 ± 0.79,642,5.22 ± 0.61
+PhoBERT EvidRobust,3,Overall Natural Noisy,1359,63.86 ± 1.79,86.30 ± 1.26,44.37 ± 1.82,60.90 ± 2.54,286.3,10.88 ± 0.62
+PhoBERT EvidRobust,3,no_diacritics,245,52.77 ± 4.04,81.46 ± 1.66,21.22 ± 11.68,55.65 ± 0.95,76.3,20.92 ± 1.54
+PhoBERT EvidRobust,3,teencode,920,65.10 ± 3.03,84.79 ± 2.49,47.63 ± 3.11,62.87 ± 3.77,202,10.42 ± 1.07
+PhoBERT EvidRobust,3,obfuscation_elongation,283,57.99 ± 2.18,91.85 ± 0.67,33.22 ± 4.92,48.90 ± 1.09,29,6.19 ± 0.23
+PhoBERT EvidRobust,3,Standard Clean,5321,65.32 ± 1.88,92.52 ± 0.57,44.70 ± 3.07,58.74 ± 2.06,656,5.64 ± 0.46
+PhoBERT EvidRobust+RuleNorm,3,Overall Natural Noisy,1359,63.15 ± 1.80,85.70 ± 1.09,44.65 ± 2.03,59.09 ± 2.52,293.3,11.77 ± 1.26
+PhoBERT EvidRobust+RuleNorm,3,no_diacritics,245,55.49 ± 5.05,81.81 ± 2.03,29.86 ± 12.64,54.81 ± 1.86,73.3,20.04 ± 2.15
+PhoBERT EvidRobust+RuleNorm,3,teencode,920,63.63 ± 2.57,83.57 ± 2.03,46.78 ± 2.51,60.55 ± 3.24,212.3,12.15 ± 1.65
+PhoBERT EvidRobust+RuleNorm,3,obfuscation_elongation,283,57.11 ± 1.56,91.60 ± 0.38,33.38 ± 5.28,46.36 ± 0.78,30,6.59 ± 0.23
+PhoBERT EvidRobust+RuleNorm,3,Standard Clean,5321,65.04 ± 2.00,92.23 ± 0.66,43.70 ± 3.13,59.20 ± 2.32,662.7,5.70 ± 0.59
+XLM-R Standard (s42),1,Overall Natural Noisy,1359,61.98,85.49,40.99,59.45,313,12.34
+XLM-R Standard (s42),1,no_diacritics,245,47.18,75.80,18.18,47.55,102,30.85
+XLM-R Standard (s42),1,teencode,920,64.90,85.03,45.74,63.93,214,11.11
+XLM-R Standard (s42),1,obfuscation_elongation,283,55.69,90.76,29.79,46.51,27,5.93
+XLM-R Standard (s42),1,Standard Clean,5321,63.02,91.33,39.82,57.90,716,6.42
+XLM-R EvidRobust (s42),1,Overall Natural Noisy,1359,63.69,85.14,45.65,60.28,306,12.44
+XLM-R EvidRobust (s42),1,no_diacritics,245,56.04,80.24,32.43,55.46,78,22.34
+XLM-R EvidRobust (s42),1,teencode,920,64.70,83.76,48.30,62.03,222,12.74
+XLM-R EvidRobust (s42),1,obfuscation_elongation,283,57.68,89.98,32.00,51.06,31,6.32
+XLM-R EvidRobust (s42),1,Standard Clean,5321,63.30,91.32,41.89,56.70,812,7.95
+XLM-R EvidRobust+RuleNorm (s42),1,Overall Natural Noisy,1359,62.62,83.81,45.29,58.76,336,14.55
+XLM-R EvidRobust+RuleNorm (s42),1,no_diacritics,245,57.29,79.51,35.90,56.45,83,23.40
+XLM-R EvidRobust+RuleNorm (s42),1,teencode,920,63.36,82.18,47.58,60.30,246,15.26
+XLM-R EvidRobust+RuleNorm (s42),1,obfuscation_elongation,283,55.99,88.07,34.62,45.28,37,9.09
+XLM-R EvidRobust+RuleNorm (s42),1,Standard Clean,5321,63.17,91.15,40.84,57.51,818,7.86
+ViSoBERT Standard (s42),1,Overall Natural Noisy,1359,65.82,90.11,47.35,60.00,225,7.18
+ViSoBERT Standard (s42),1,no_diacritics,245,53.26,85.32,19.35,55.10,57,13.83
+ViSoBERT Standard (s42),1,teencode,920,69.01,89.94,52.79,64.31,159,6.22
+ViSoBERT Standard (s42),1,obfuscation_elongation,283,54.67,93.50,36.36,34.15,25,5.53
+ViSoBERT Standard (s42),1,Standard Clean,5321,65.54,93.84,43.46,59.31,586,4.40
+ViSoBERT EvidRobust (s42),1,Overall Natural Noisy,1359,66.75,88.71,48.38,63.16,280,9.86
+ViSoBERT EvidRobust (s42),1,no_diacritics,245,60.52,84.55,35.90,61.11,67,15.96
+ViSoBERT EvidRobust (s42),1,teencode,920,68.13,88.17,51.40,64.80,206,10.07
+ViSoBERT EvidRobust (s42),1,obfuscation_elongation,283,59.83,91.67,40.00,47.83,30,6.72
+ViSoBERT EvidRobust (s42),1,Standard Clean,5321,64.95,92.70,43.79,58.37,720,6.33
+ViSoBERT EvidRobust+RuleNorm (s42),1,Overall Natural Noisy,1359,65.35,87.75,48.14,60.17,277,10.43
+ViSoBERT EvidRobust+RuleNorm (s42),1,no_diacritics,245,62.32,84.97,41.03,60.95,64,15.43
+ViSoBERT EvidRobust+RuleNorm (s42),1,teencode,920,66.04,86.58,50.86,60.67,204,11.26
+ViSoBERT EvidRobust+RuleNorm (s42),1,obfuscation_elongation,283,57.67,91.02,34.15,47.83,30,6.32
+ViSoBERT EvidRobust+RuleNorm (s42),1,Standard Clean,5321,65.19,92.46,44.27,58.83,724,6.44
