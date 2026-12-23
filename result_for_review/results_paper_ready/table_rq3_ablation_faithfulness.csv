@@ -1,7 +1,0 @@
-variant,clean_f1,avg_s3_f1,compound_s3_f1,clean_comp,clean_suff,adv_comp,adv_suff,clean_iou,adv_iou
-Standard,66.61,50.63,44.79,0.128,0.1569,0.1769,0.304,,
-AdvTrain,65.98,52.46,46.07,0.1136,0.1694,0.1265,0.1248,,
-EvidRobust (Full),66.22,54.24,48.0,0.0754,0.0969,0.0969,0.0867,,
-w/o Consistency (alpha=0),66.41,52.84,46.09,0.1091,0.1077,0.0956,0.1296,,
-w/o Evidence Align (beta=0),65.79,54.12,47.6,0.076,0.1121,0.0997,0.0975,,
-w/o Sparsity (gamma=0),66.4,54.67,48.18,0.0611,0.1566,0.0807,0.2087,,
