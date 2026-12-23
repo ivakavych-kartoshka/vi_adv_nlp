@@ -1,0 +1,32 @@
+\begin{table}[t]
+\centering
+\caption{Quarantined \videberta{} (\texttt{fp32}, $\text{lr}=10^{-5}$) convergence diagnostics. All four runs plateaued near random cross-entropy ($\ln 3 \approx 1.099$ on \vihsd{}; $\ln 2 \approx 0.693$ on \victsd{}) and were excluded from main tables.}
+\label{tab:app_videberta}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrr}
+\toprule
+Dataset & Method & Train Loss (Ep 1 $\to$ 5) & Clean F1 & Per-Class F1 (C0 / C1 / C2) & Avg S3 F1 \\
+\midrule
+\vihsd{} & Standard (\texttt{fp32}) & 1.0768 $\to$ 1.0415 & 39.30 & 82.56 / 3.09 / 32.23 & 31.56 \\
+\vihsd{} & \method{} (\texttt{fp32}) & 1.0905 $\to$ 1.0529 & 39.49 & 85.92 / 0.43 / 32.10 & 35.62 \\
+\victsd{} & Standard (\texttt{fp32}) & 0.6957 $\to$ 0.6905 & 53.61 & 89.19 / 18.03 / -- & 50.27 \\
+\victsd{} & \method{} (\texttt{fp32}) & 0.7102 $\to$ 0.6923 & 49.81 & 80.02 / 19.60 / -- & 49.77 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Checkpoint selection audit across the three \phobert{} \method{} seeds on \vihsd{}.}
+\label{tab:app_seed2026}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{rrrrrrr}
+\toprule
+Seed & Selected Ep & Dev Clean F1 & Dev Adv F1 & Best Dev Clean Ep (F1) & Test Clean F1 & Test Avg S3 F1 \\
+\midrule
+42 & 4 & 69.65 & 57.42 & 5 (70.18) & 66.22 & 54.24 \\
+123 & 5 & 68.98 & 54.02 & 5 (68.98) & 66.15 & 53.60 \\
+2026 & 1 & 66.57 & 57.14 & 5 (69.13) & 63.01 & 52.88 \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\caption{Matched-500 RQ4 robustness and unified End-to-End S3 Latency comparison on \vihsd{} ($n=500$). S3 Lat.\ reports mean per-sample latency across the five S3 splits (normalizer/LLM generation plus classifier pass); Slowdown is measured relative to single-pass \phobert{} ($0.77$\,ms). $^\dagger$ Legacy LLM logs lack sample-level prediction arrays (\code{predictions_verified: false}); paired bootstrap tests are restricted to verified systems.}
+\label{tab:rq4_matched500}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+System & Clean & Drop & Swap & Teen. & Obf. & Comp. & Avg S3 & S3 Lat.\ (ms) & Slowdown (vs.\ Std.) \\
+\midrule
+PhoBERT Standard s42 & 68.86 & 58.33 & 39.74 & 63.16 & 54.23 & 43.11 & 51.72 & 0.77 & 1.00$\times$ \\
++\rulenorm{} & 68.07 & 58.09 & 40.10 & 64.04 & 61.39 & 46.39 & 54.00 & 0.77 & 1.00$\times$ \\
++\seqnorm{} & 68.86 & 55.83 & 42.67 & 60.37 & 57.68 & 46.86 & 52.68 & 38.59 & 50.12$\times$ \\
++\llmnorm{} Qwen2.5 & 68.86 & 53.99 & 47.28 & 59.77 & 61.79 & \textbf{54.68} & 55.50 & 340.95 & 442.79$\times$ \\
+\advtrain{} s42 & 65.21 & 60.67 & 43.83 & 60.41 & 52.49 & 44.79 & 52.44 & 0.77 & 1.00$\times$ \\
+\method{} s42 & 67.72 & 59.86 & \textbf{49.12} & 64.43 & 53.73 & 45.33 & 54.49 & 0.77 & 1.00$\times$ \\
+\ours{} s42 & 66.75 & \textbf{61.36} & 48.00 & \textbf{64.78} & \textbf{62.34} & 50.94 & \textbf{57.48} & \textbf{0.78} & \textbf{1.01$\times$} \\
+\midrule
+Qwen2.5-7B Zero-Shot$^\dagger$ & 33.05 & 26.10 & 12.72 & 26.94 & 12.89 & 11.21 & 17.97 & 321.29 & 417.26$\times$ \\
+Qwen2.5-7B Few-Shot$^\dagger$ & 39.06 & 30.93 & 20.63 & 32.88 & 18.97 & 16.67 & 24.01 & 333.80 & 433.51$\times$ \\
+Llama-3-8B Few-Shot$^\dagger$ & 41.75 & 35.00 & 35.15 & 39.63 & 30.34 & 27.68 & 33.56 & 493.97 & 641.52$\times$ \\
+\bottomrule
+\end{tabular}}
+\end{table}

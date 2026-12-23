@@ -1,0 +1,52 @@
+\section{Methodology}
+\label{sec:method}
+
+Fig.~\ref{fig:framework} summarizes the training and inference pipeline of \ours{}. We first formalize the Vietnamese perturbation taxonomy, then detail the \method{} training objective and the \rulenorm{} inference pre-filter.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_framework.pdf}
+\Description{Block diagram of the EvidRobust training pipeline showing clean and perturbed views feeding a shared Transformer encoder with classifier and evidence heads under a four-term joint loss, followed by the low-latency EvidRobust plus RuleNorm inference pipeline taking 0.78 ms per sample.}
+\caption{Overview of \ours{}. During training (top), a shared encoder processes paired clean ($x$) and perturbed ($\tilde{x}$) views to jointly optimize classification, prediction consistency, word-level evidence alignment, and rationale sparsity. At inference (bottom), a $+0.024$\,ms deterministic CPU normalizer (\rulenorm{}) precedes a single GPU encoder pass ($0.758$\,ms on an NVIDIA A10G).}
+\label{fig:framework}
+\end{figure}
+
+\subsection{Vietnamese Orthographic Perturbation Taxonomy}
+To reflect realistic social media evasion tactics while preserving human readability, we evaluate five perturbation families across three escalating severity levels (S1: mild, S2: moderate, S3: severe):
+\begin{enumerate}
+    \item \textbf{Diacritic Drop (\code{diacritic_drop}):} Strips Vietnamese tonal and vowel marks from a severity-controlled proportion of tokens, mimicking rapid mobile typing without an IME.
+    \item \textbf{Diacritic Swap (\code{diacritic_swap}):} Replaces valid diacritics with alternative Vietnamese tonal or vowel marks, creating orthographically plausible distractors that disrupt subword embeddings.
+    \item \textbf{Teencode / Phonetic (\code{teencode_phonetic}):} Maps standard Vietnamese syllables to common youth slang and phonetic abbreviations (e.g., consonant/vowel simplifications such as \emph{kh\^ong} $\to$ \emph{ko}, \emph{duoc} $\to$ \emph{dc}).
+    \item \textbf{Obfuscation / Leetspeak (\code{obfuscation_leetspeak}):} Injects digit-to-letter substitutions, separator punctuation, and character elongation commonly used to evade keyword filters.
+    \item \textbf{Compound Attack (\code{compound_attack}):} Sequentially composes multiple active single-family perturbations on the same utterance, representing the hardest realistic evasion regime.
+\end{enumerate}
+
+For our \emph{strict unseen holdout} audit (RQ2), when holding out a target family (e.g., \code{obfuscation_leetspeak}), we exclude it from both standalone augmentation and the internal sub-transform pool of \code{compound_attack}, guaranteeing zero training leakage.
+
+\subsection{Evidence-Aligned Robust Training (\method{})}
+Given a training instance $(x, y)$ with label $y \in \{0, \dots, C-1\}$, we sample a perturbed view $\tilde{x}$ from the allowed attack families. Both $x$ and $\tilde{x}$ pass through a shared Transformer encoder $f_\theta$ (with dropout $0.1$ and maximum sequence length $256$). Subword token representations are aggregated into word-level representations via mean pooling (\code{word_agg = mean}), feeding two lightweight heads:
+\begin{itemize}
+    \item A \textbf{classification head} producing predictive distributions $p_\theta(y \mid x)$ and $p_\theta(y \mid \tilde{x})$.
+    \item A \textbf{word-level evidence head} producing normalized importance scores $e_\theta(x)$ and $e_\theta(\tilde{x})$ over words in the utterance.
+\end{itemize}
+
+\noindent The joint training objective combines four complementary terms:
+\begin{equation}
+\label{eq:loss}
+\mathcal{L}(\theta) = \mathcal{L}_{\mathrm{cls}}(x, \tilde{x}, y)
++ \alpha\,\mathcal{L}_{\mathrm{cons}}(x, \tilde{x})
++ \beta\,\mathcal{L}_{\mathrm{evid}}(x, \tilde{x})
++ \gamma\,\mathcal{L}_{\mathrm{sparse}}(x, \tilde{x}),
+\end{equation}
+where:
+\begin{itemize}
+    \item \textbf{Class-Weighted Supervised Loss ($\mathcal{L}_{\mathrm{cls}}$):} Balances clean and perturbed cross-entropy with $\lambda_{\mathrm{sup}} = 0.5$ and inverse-frequency class weights (\code{use_class_weights = true}) to prevent minority-class collapse on skewed moderation datasets (e.g., Class~1 Offensive comprises only $6.6\%$ of \vihsd{} test instances).
+    \item \textbf{Prediction Consistency ($\mathcal{L}_{\mathrm{cons}}$, $\alpha = 0.5$):} Penalizes divergence between $p_\theta(y \mid x)$ and $p_\theta(y \mid \tilde{x})$, stabilizing label assignments across severity shifts.
+    \item \textbf{Word-Level Evidence Alignment ($\mathcal{L}_{\mathrm{evid}}$, $\beta = 0.3$):} Aligns the word-level importance distributions $e_\theta(x)$ and $e_\theta(\tilde{x})$ across clean and perturbed views so the model anchors decisions on invariant toxic/sentiment cues rather than surface spelling artifacts.
+    \item \textbf{Rationale Sparsity ($\mathcal{L}_{\mathrm{sparse}}$, $\gamma = 0.05$):} Encourages compact, selective word attributions, directly improving explanation sufficiency under ERASER evaluation.
+\end{itemize}
+
+Checkpoint selection tracks validation performance across both clean and moderate compound adversarial views (\code{dev_adv_compound_s2}) using the composite selection score recorded each epoch.
+
+\subsection{Lightweight Deterministic Normalization (\rulenorm{})}
+While \method{} handles diacritic drops, diacritic swaps, and phonetic shifts effectively inside the encoder, aggressive character-level obfuscation (leetspeak digits, symbol insertions, and stretched characters) fragments subword vocabularies before semantic representation even begins. We therefore prepend \rulenorm{}, a deterministic CPU text pre-processor that reverses common leetspeak substitutions, strips adversarial symbol delimiters, collapses excessive character elongation, and normalizes high-confidence slang patterns. Measured directly on our evaluation pipeline, \rulenorm{} adds only $0.0235$\,ms/sample on CPU, keeping end-to-end inference at $0.776$\,ms/sample ($0.78$\,ms rounded)---virtually identical to a raw single-pass encoder ($0.77$\,ms).

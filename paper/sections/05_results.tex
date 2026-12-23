@@ -1,0 +1,73 @@
+\section{Experimental Results}
+\label{sec:results}
+
+\subsection{RQ1: Multi-Seed Robustness and Benign Safety on \vihsd{}}
+Table~\ref{tab:rq1_multiseed} reports multi-seed performance across the full \vihsd{} test split ($n=6{,}680$), and Fig.~\ref{fig:severity} illustrates Macro-F1 trajectories from Clean through S1, S2, and S3 for each attack family.
+
+\input{tables/tab_rq1_rq2_multiseed}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_severity_degradation.pdf}
+\Description{Five-panel line plot showing three-seed PhoBERT Macro-F1 across Clean, S1, S2, and S3 for Diacritic Drop, Diacritic Swap, Teencode/Phonetic, Obfuscation/Leetspeak, and Compound Attack. EvidRobust excels on Diacritic Swap while EvidRobust+RuleNorm delivers a large boost on Obfuscation/Leetspeak and Compound Attack.}
+\caption{Three-seed \phobert{} Macro-F1 degradation (mean $\pm$ std shaded) from Clean to S3 across the five Vietnamese perturbation families on \vihsd{} ($n=6{,}680$). \method{} substantially mitigates diacritic drops and swaps, while adding \rulenorm{} closes the remaining vulnerability to character obfuscation and compound attacks.}
+\label{fig:severity}
+\end{figure}
+
+\noindent Four core findings emerge from RQ1:
+\begin{itemize}
+    \item \textbf{Severe baseline brittleness:} Standard \phobert{} drops by $16.28 \pm 0.61$ F1 under S3 attacks ($66.32\% \to 50.04\%$) and falls to $44.24\%$ on Compound S3, with \bfpr{} surging to $26.33\%$. Word segmentation (\emph{WordSeg Standard}) slightly lifts Clean F1 ($66.85\%$) but worsens adversarial degradation ($\deltaf = 17.12\%$, Compound S3 $= 43.66\%$).
+    \item \textbf{Complementary synergy of \method{} and \rulenorm{}:} Across three seeds, \method{} alone outperforms \advtrain{} on Avg S3 ($53.57\%$ vs.\ $52.53\%$), Compound S3 ($47.77\%$ vs.\ $46.91\%$), and \bfpr{} ($23.47\%$ vs.\ $26.74\%$). On seed 42, paired bootstrap confirms statistically significant gains of \method{} over \advtrain{} on \code{diacritic_swap_s3} ($+4.16$, $p < 0.0001$), \code{obfuscation_leetspeak_s3} ($+1.28$, $p = 0.0136$), and \code{compound_attack_s3} ($+1.94$, $p = 0.0004$). Adding \rulenorm{} yields a decisive further leap: \ours{} reaches \textbf{$55.90 \pm 1.15\%$ Avg S3} ($+5.86$ over Standard, $+3.37$ over \advtrain{}) and \textbf{$52.77 \pm 0.54\%$ Compound S3} ($+8.53$ over Standard), cutting $\deltaf$ nearly in half ($16.28 \to 8.83$). As shown in Fig.~\ref{fig:severity}, this boost stems directly from rescuing \code{obfuscation_leetspeak_s3} ($52.22\% \to 60.19\%$, $+7.97$).
+    \item \textbf{Superior benign safety:} Unlike \advtrain{}, which slightly worsens \bfpr{} ($26.74\%$ vs.\ $26.33\%$ for Standard), \ours{} lowers \bfpr{} to \textbf{$21.72 \pm 1.08\%$}---the safest rate among all three-seed models.
+    \item \textbf{Neural normalization falls short:} \emph{Standard+\seqnorm{}} fails to improve Avg S3 ($49.95\%$) despite costing $38.59$\,ms/sample ($50\times$ slower), whereas \ours{} outperforms it by $+5.95$ Avg S3 at $0.78$\,ms/sample.
+\end{itemize}
+
+\subsection{RQ2: Cross-Backbone, Cross-Dataset, and Strict Unseen Holdout}
+Table~\ref{tab:rq2_cross} and Fig.~\ref{fig:cross_backbone} evaluate generalization across three datasets (\vihsd{}, \victsd{}, \vsfc{}) and three converged backbones (\phobert{}, \xlmr{}, \visobert{}).
+
+\input{tables/tab_rq2_cross_dataset}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_cross_backbone.pdf}
+\Description{Two-panel grouped bar chart comparing Standard, EvidRobust, and EvidRobust+RuleNorm across seven dataset and backbone blocks for Average S3 Macro-F1 and Compound S3 Macro-F1. EvidRobust+RuleNorm ranks highest in all seven blocks.}
+\caption{Cross-dataset and cross-backbone generalization across all seven evaluated Dataset $\times$ Backbone configurations (seed 42). \ours{} achieves the highest Average S3 and Compound S3 Macro-F1 in 7/7 configurations.}
+\label{fig:cross_backbone}
+\end{figure}
+
+Across all \textbf{7/7 Dataset $\times$ Backbone blocks}, \ours{} achieves the highest Avg S3 and Compound S3 Macro-F1:
+\begin{itemize}
+    \item \textbf{Multilingual and social-media backbones:} On \vihsd{}, \xlmr{} improves dramatically from $42.98\%$ (Standard) to $52.18\%$ (\method{}) and $55.44\%$ (\ours{}), with Compound S3 surging $+17.86$ points ($36.06\% \to 53.92\%$). Social-media-pretrained \visobert{} converges cleanly (train loss $0.8378 \to 0.1063$ Standard; $0.9020 \to 0.3684$ \method{}) and achieves the \textbf{strongest overall \vihsd{} robustness across all backbones}: $57.76\%$ Avg S3 ($+6.63$) and $55.23\%$ Compound S3 ($+10.60$) with $\deltaf = 7.62\%$.
+    \item \textbf{Cross-dataset transfer:} On binary \victsd{}, \phobert{} \ours{} lifts Avg S3 from $53.82\%$ to $65.41\%$ ($+11.59$) and Compound S3 from $44.80\%$ to $62.90\%$ ($+18.10$) while also improving Clean F1 ($71.98\% \to 73.34\%$; \method{} reaches $74.33\%$). Similar gains hold on \xlmr{} ($57.64\% \to 64.24\%$) and \visobert{} ($58.48\% \to 62.83\%$). On sentiment dataset \vsfc{} ($n=3{,}166$), \phobert{} \ours{} raises Avg S3 from $62.45\%$ to $74.76\%$ ($+12.31$) and Compound S3 from $55.23\%$ to $71.09\%$ ($+15.86$) while maintaining $84.12\%$ Clean F1 ($+1.70$ over Standard).
+\end{itemize}
+
+\input{tables/tab_rq2_unseen_holdout}
+
+\noindent\textbf{Strict Unseen Holdout Audit.} Table~\ref{tab:rq2_holdout} tests generalization when a perturbation family is withheld during training. Comparing our earlier standalone-only holdout (which inadvertently retained \code{obfuscation_leetspeak} inside \code{compound_attack}) against the verified zero-leakage \emph{strict holdout} confirms clean experimental accounting: Obfuscation S3 decreases realistically from $53.04\%$ to $51.07\%$ ($-1.97$), while Clean F1 ($66.20\%$) and Avg S3 ($54.03\%$, still $+3.40$ above Standard) remain strong. Holding out \code{compound_attack} altogether still yields $49.77\%$ Compound S3 ($+4.98$ over Standard), proving that single-family evidence alignment transfers effectively to unseen multi-attack compositions.
+
+\subsection{RQ3: Component Ablation and ERASER Faithfulness}
+Table~\ref{tab:rq3_ablation} dissects the three regularization terms of Eq.~\eqref{eq:loss} alongside ERASER faithfulness metrics~\cite{deyoung2020eraser} (lower Sufficiency indicates that top-ranked rationale tokens alone better preserve the full-input prediction; higher Comprehensiveness indicates a larger confidence drop when top-ranked tokens are masked).
+
+\input{tables/tab_rq3_ablation}
+
+Removing prediction consistency ($\alpha = 0$) causes the steepest robustness loss, dropping Avg S3 by $-1.40$ ($54.24\% \to 52.84\%$) and Compound S3 by $-1.91$ ($48.00\% \to 46.09\%$). Removing evidence alignment ($\beta = 0$) lowers Clean F1 ($-0.43$), Compound S3 ($-0.40$), and worsens both Clean and Adversarial Sufficiency ($0.0969 \to 0.1121$ and $0.0867 \to 0.0975$). Notably, removing rationale sparsity ($\gamma = 0$) slightly raises Avg S3 ($54.67\%$) but severely degrades faithfulness: Clean Sufficiency worsens from $0.0969$ to $0.1566$ and Adversarial Sufficiency more than doubles from $0.0867$ to $0.2087$, while Comprehensiveness drops to its lowest level ($0.0611 / 0.0807$). Overall, full \method{} achieves the best Adversarial Sufficiency ($0.0867$ vs.\ $0.3040$ for Standard and $0.1248$ for \advtrain{}), demonstrating a clear trade-off where sparsity and evidence alignment keep rationales compact and sufficient at minimal accuracy cost.
+
+\subsection{RQ4: Matched-500 Robustness vs.\ Latency Pareto Frontier}
+Table~\ref{tab:rq4_matched500} and Fig.~\ref{fig:pareto} compare \ours{} against neural/LLM normalizers and direct 7B--8B LLM classifiers on the exact same Matched-500 \vihsd{} test subset using unified End-to-End S3 Latency.
+
+\input{tables/tab_rq4_matched500}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig4_pareto_latency.pdf}
+\Description{Scatter plot of Matched-500 Average S3 Macro-F1 versus log-scale End-to-End S3 Latency per sample. EvidRobust+RuleNorm sits at the upper-left Pareto optimum at 57.48 percent and 0.78 ms, outperforming LLM-Norm at 340.95 ms and direct 7B-8B LLM classifiers at 321 to 494 ms.}
+\caption{Robustness versus End-to-End S3 Latency Pareto frontier on Matched-500 \vihsd{} ($n=500$). \ours{} strictly dominates the efficiency frontier, achieving $57.48\%$ Avg S3 at $0.78$\,ms/sample---$\sim 437\times$ faster than Qwen2.5-7B normalization ($340.95$\,ms) and $412\times$--$633\times$ faster than direct 7B--8B LLM inference.}
+\label{fig:pareto}
+\end{figure}
+
+Three findings stand out on the Matched-500 benchmark:
+\begin{enumerate}
+    \item \textbf{Direct LLMs are neither accurate nor fast:} Zero- and few-shot Qwen2.5-7B ($17.97\%$--$24.01\%$ Avg S3) and Llama-3-8B ($33.56\%$ Avg S3) trail fine-tuned encoders by $>23$ Macro-F1 points while requiring $321.29$--$493.97$\,ms/sample ($417\times$--$642\times$ slower than single-pass \phobert{}).
+    \item \textbf{Neural/LLM normalization exhibits high overhead:} \emph{Standard+\llmnorm{} (Qwen2.5)} is a strong baseline ($55.50\%$ Avg S3, $54.68\%$ Compound S3), but costs $340.95$\,ms/sample ($442.79\times$ single-pass latency). \emph{Standard+\seqnorm{}} reaches $52.68\%$ Avg S3 at $38.59$\,ms/sample ($50.12\times$).
+    \item \textbf{\ours{} dominates the Pareto frontier:} Prepending \rulenorm{} ($+0.024$\,ms) to \method{} repairs its lone weakness on \code{obfuscation_leetspeak_s3} ($53.73\% \to 62.34\%$, $+8.61$) and boosts \code{compound_attack_s3} ($45.33\% \to 50.94\%$, $+5.61$), achieving the highest overall Avg S3 of \textbf{$57.48\%$} at just \textbf{$0.78$\,ms/sample}. Paired bootstrap over pooled S3 predictions ($2{,}500$ sample-attack evaluations) confirms that \ours{} significantly outperforms \emph{+\seqnorm{}} ($\Delta = +4.96$, $p = 0.0004$, $95\%$ CI $[+2.10, +7.77]$) and achieves statistical parity-plus with \emph{+\llmnorm{} Qwen2.5} ($\Delta = +1.40$, $p = 0.3947$, $95\%$ CI $[-1.80, +4.68]$) at $\sim 437\times$ lower latency.
+\end{enumerate}

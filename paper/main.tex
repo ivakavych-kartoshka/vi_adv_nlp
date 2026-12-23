@@ -1,0 +1,61 @@
+% Springer LNCS / LNNS Proceedings Manuscript (Version 2.25 template)
+% Modular project structure:
+%   config/   - LaTeX packages and paper-specific macros
+%   sections/ - Modular manuscript sections (00_abstract .. 09_appendix)
+%   tables/   - Publication-ready booktabs tables (LNCS single-column safe)
+%   figures/  - Vector PDF figures generated directly from verified logs
+%   bib/      - Peer-reviewed BibTeX references (splncs04 style)
+
+\documentclass[runningheads]{llncs}
+%
+\usepackage[T1]{fontenc}
+% T1 fonts will be used to generate the final print and online PDFs,
+% so please use T1 fonts in your manuscript whenever possible.
+%
+\usepackage{newtxtext}
+\usepackage[varvw]{newtxmath}
+\usepackage{graphicx}
+
+% Modular configuration (additional packages & custom macros)
+\input{config/packages}
+\input{config/macros}
+
+\begin{document}
+%
+\title{Evidence-Aligned Adversarial Robustness and Low-Latency Normalization for Vietnamese Toxic Speech Detection}
+\titlerunning{Evidence-Aligned Robustness for Vietnamese Toxic Speech}
+
+% Replace with final author names, ORCIDs, and affiliations (or keep anonymous for review)
+\author{First Author\inst{1}\orcidID{0000-0000-0000-0000} \and
+Second Author\inst{1}\orcidID{0000-0000-0000-0000}}
+\authorrunning{F. Author and S. Author}
+
+\institute{Department of Computer Science, University Name, City, Vietnam\\
+\email{\{first.author,second.author\}@university.edu.vn}}
+
+\maketitle
+
+% Abstract & Keywords
+\input{sections/00_abstract}
+
+% Main Body Sections
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_methodology}
+\input{sections/04_experimental_setup}
+\input{sections/05_results}
+\input{sections/06_analysis_discussion}
+\input{sections/07_conclusion}
+
+% Springer LNCS v2.25 Credits (Acknowledgments & Competing Interests)
+\input{sections/08_credits}
+
+% Bibliography (Springer LNCS splncs04 style)
+\bibliographystyle{splncs04}
+\bibliography{bib/references}
+
+% Appendix
+\appendix
+\input{sections/09_appendix}
+
+\end{document}

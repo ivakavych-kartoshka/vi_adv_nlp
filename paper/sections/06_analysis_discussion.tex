@@ -1,0 +1,27 @@
+\section{Error Analysis, Deployment Implications, and Limitations}
+\label{sec:analysis}
+
+\subsection{Granular Natural Noisy Subset Analysis}
+To examine behavior on \emph{unattacked} real-world noise, we extract the Naturally Noisy Subset of the original \vihsd{} test split: $1{,}359$ comments ($20.34\%$ of $6{,}680$) exhibiting authentic social-media noise across three overlapping categories---\code{no_diacritics} ($n=245$, $3.67\%$), \texttt{teencode} ($n=920$, $13.77\%$), and \code{obfuscation_elongation} ($n=283$, $4.24\%$), with $86$ multi-category comments ($89$ overlap excess, reconciling $245+920+283-89 = 1{,}359$). Table~\ref{tab:natural_noisy} and Fig.~\ref{fig:natural_noisy} present the three-seed \phobert{} breakdown alongside \xlmr{} and \visobert{}.
+
+\input{tables/tab_natural_noisy}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_natural_noisy.pdf}
+\Description{Three-panel grouped bar chart showing Macro-F1 across No Diacritics (n=245), Teencode (n=920), and Obfuscation/Elongation (n=283) for PhoBERT-v2, XLM-R, and ViSoBERT. EvidRobust+RuleNorm consistently beats Standard on No Diacritics across all three backbones, while Standard leads on in-distribution Teencode.}
+\caption{Per-subgroup Macro-F1 on the \vihsd{} Natural Noisy Subset ($n=1{,}359$) across all three backbones. \ours{} yields consistent gains on naturally diacritic-stripped text (\code{no_diacritics}), whereas indiscriminate normalization of mild in-distribution slang (\texttt{teencode}) hurts \phobert{}.}
+\label{fig:natural_noisy}
+\end{figure}
+
+Stratification reveals an insightful bifurcation that aggregate metrics obscure:
+\begin{itemize}
+    \item \textbf{Consistent gains on severe natural diacritic loss (\code{no_diacritics}, $n=245$):} \ours{} outperforms Standard on \emph{all three backbones}---\phobert{} ($53.71\% \to 55.49\%$, with Class-1 F1 nearly doubling from $15.87\%$ to $29.86\%$), \xlmr{} ($47.18\% \to 57.29\%$, $+10.11$), and \visobert{} ($53.26\% \to 62.32\%$, $+9.06$).
+    \item \textbf{In-distribution slang trade-off (\texttt{teencode}, $n=920$):} Because $67.7\%$ of the Natural Noisy Subset consists of benign everyday Vietnamese slang (e.g., \emph{vl}, \emph{ko}, \emph{dc}) already prevalent in \vihsd{} training data, Standard \phobert{} models it well ($69.45\%$, benign-to-hate FPR $= 6.07\%$). By contrast, \method{} exhibits higher hate-class sensitivity (predicting $286.3$ vs.\ $240.7$ Class-2 labels on noisy samples), and applying \rulenorm{} unconditionally shifts benign slang outside the classifier's clean distribution (raising teencode B2H FPR to $12.15\%$, paired bootstrap $\Delta = -3.95$, $p = 0.0063$ on seed 42; whereas Standard Clean $n=5{,}321$ shows zero significant drop, $\Delta = +0.11$, $p = 0.9053$).
+    \item \textbf{Backbone sensitivity and selective gating:} Notably, on both \xlmr{} ($63.69\%$ vs.\ $61.98\%$) and \visobert{} ($66.75\%$ vs.\ $65.82\%$), \method{} \emph{without} \rulenorm{} already surpasses Standard on overall Natural Noisy F1. Consequently, production deployments should adopt \textbf{selective (gated) \rulenorm{}}: trigger deterministic normalization only when a lightweight character detector flags high obfuscation/leetspeak density or missing diacritics, while passing benign mild slang directly to \method{}.
+\end{itemize}
+
+\subsection{Checkpoint Selection Dynamics and Limitations}
+\paragraph{Seed-2026 Variance Audit.} Across three seeds on \vihsd{}, \phobert{} \method{} shows higher Clean F1 variance ($\pm 1.83\%$) than Standard ($\pm 0.53\%$). Auditing epoch-level logs (Appendix Table~\ref{tab:app_seed2026}) explains why: for seed 2026, the joint selection criterion picked Epoch~1 (Dev Clean $= 66.57\%$, Dev Adv $= 57.14\%$) rather than Epoch~5 (Best Dev Clean $= 69.13\%$), yielding lower Test Clean F1 ($63.01\%$ vs.\ $66.22\%$ on seed 42). Imposing a minimum checkpoint epoch threshold (e.g., $\ge 2$) or warm-starting adversarial loss weighting is a straightforward mitigation.
+
+\paragraph{Limitations.} First, because \vihsd{}, \victsd{}, and \vsfc{} lack human-annotated rationale spans, RQ3 faithfulness is evaluated via perturbation-based ERASER Comprehensiveness and Sufficiency rather than human-agreement IoU. Second, our three legacy zero-/few-shot LLM baselines lacked stored sample-level prediction arrays (\code{predictions_verified: false}), restricting paired bootstrap significance tests to systems with verified per-sample predictions (including \llmnorm{} and \seqnorm{}). Third, \videberta{} failed to converge under our standardized fine-tuning protocol; while we diagnosed its duplicate embedding weight key and quarantined its results in Appendix~\ref{app:videberta}, specialized optimizer tuning for DeBERTa-v2/v3 Vietnamese checkpoints remains future work.

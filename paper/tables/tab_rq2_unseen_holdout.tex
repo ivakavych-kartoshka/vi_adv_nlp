@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\caption{Unseen transformation holdout audit on \vihsd{} (\phobert{}, seed 42, $n=6{,}680$), comparing standalone-only holdout against zero-leakage strict holdout.}
+\label{tab:rq2_holdout}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrr}
+\toprule
+Run & Holdout Scope & Clean F1 & Obfusc.\ S3 F1 & Comp.\ S3 F1 & Avg S3 F1 \\
+\midrule
+Full \method{} (seen all) & Full (seen all) & 66.22 & 53.01 & 48.00 & 54.24 \\
+Holdout Compound (s42) & Holdout compound & 66.20 & 54.51 & 49.77 & 55.48 \\
+Holdout Obfuscation (old s42) & Standalone-only & 65.78 & 53.04 & 48.50 & 54.40 \\
+Holdout Obfuscation Strict (s42) & Strict holdout & 66.20 & 51.07 & 46.69 & 54.03 \\
+\bottomrule
+\end{tabular}}
+\end{table}

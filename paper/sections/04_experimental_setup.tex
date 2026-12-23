@@ -1,0 +1,25 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Datasets}
+We evaluate across three established Vietnamese text classification benchmarks covering hate speech, open-domain toxicity, and student sentiment:
+\begin{itemize}
+    \item \textbf{\vihsd{}}~\cite{luu2021vihsd}: Three-class Vietnamese social media hate speech dataset (Clean / Offensive / Hate) with $24{,}046$ train, $2{,}672$ dev, and $6{,}680$ test comments. The test set is heavily imbalanced: $5{,}548$ Clean ($83.1\%$), $444$ Offensive ($6.6\%$), and $688$ Hate ($10.3\%$).
+    \item \textbf{\victsd{}}~\cite{nguyen2021victsd}: Binary Vietnamese open-domain toxic speech benchmark (Non-Toxic / Toxic) with $7{,}000$ train, $2{,}000$ dev, and $1{,}000$ test comments ($890$ Non-Toxic [$89.0\%$], $110$ Toxic [$11.0\%$]).
+    \item \textbf{\vsfc{}}~\cite{nguyen2018uitvsfc}: Three-class Vietnamese students' feedback sentiment corpus (Negative / Neutral / Positive) evaluated on the official $3{,}166$-sample test split ($1{,}409$ Negative [$44.5\%$], $167$ Neutral [$5.3\%$], $1{,}590$ Positive [$50.2\%$]).
+\end{itemize}
+
+\subsection{Backbones and Training Protocol}
+To verify architecture independence, we train three diverse Vietnamese/multilingual Transformer backbones:
+\begin{enumerate}
+    \item \textbf{\phobert{}} (\code{vinai/phobert-base-v2})~\cite{nguyen2020phobert}: Vietnamese RoBERTa-based encoder serving as our primary multi-seed backbone (seeds $42, 123, 2026$ on \vihsd{}).
+    \item \textbf{\xlmr{}} (\texttt{xlm-roberta-base})~\cite{conneau2020xlmr}: Multilingual SentencePiece encoder evaluated on \vihsd{} and \victsd{} (seed $42$).
+    \item \textbf{\visobert{}} (\code{uitnlp/visobert})~\cite{nguyen2023visobert}: Social-media-pretrained Vietnamese encoder evaluated on \vihsd{} and \victsd{} (seed $42$).
+\end{enumerate}
+
+All main runs share identical hyperparameters: AdamW optimizer with learning rate $2\times 10^{-5}$, weight decay $0.01$, linear warmup ratio $0.1$, batch size $32$, $5$ epochs, maximum sequence length $256$, and loss weights $\alpha=0.5, \beta=0.3, \gamma=0.05, \lambda_{\mathrm{sup}}=0.5$. Experiments execute on an NVIDIA A10G GPU in \texttt{bf16} precision. Every run included in our main tables must pass automated \emph{non-vacuous convergence gates}: final training loss strictly below random cross-entropy ($< 0.90$ for 3-class \vihsd{}; $< 0.55$ for 2-class \victsd{}), Clean Macro-F1 $\ge 58.0\%$ (\vihsd{}) / $\ge 65.0\%$ (\victsd{}), and every per-class F1 $\ge 20.0\%$. We also evaluated \videberta{} (\code{Fsoft-AIC/videberta-base})~\cite{tran2023videberta}; because all \videberta{} runs failed convergence (staying near random cross-entropy loss with Class-1 F1 $\le 3.09\%$), they were quarantined from the main tables and documented transparently in Appendix~\ref{app:videberta}.
+
+\subsection{Baselines, Metrics, and Statistical Testing}
+We compare \method{} and \ours{} against seven baselines: \emph{Standard} fine-tuning, \emph{WordSeg Standard} (word-segmented input), \emph{Standard+\rulenorm{}}, \emph{Standard+\seqnorm{}} (neural sequence-to-sequence normalizer), \emph{Standard+\llmnorm{}} (Qwen2.5-7B text normalization~\cite{yang2024qwen25}), \emph{\advtrain{}} (adversarial data augmentation without consistency/evidence losses), and direct zero-/few-shot prompting of \emph{Qwen2.5-7B} and \emph{Llama-3-8B}~\cite{grattafiori2024llama3}.
+
+Primary metrics are \textbf{Clean Macro-F1}, \textbf{Avg S3 Macro-F1} (mean across all five S3 attacks), \textbf{Compound S3 Macro-F1}, robustness drop $\deltaf = \text{Clean F1} - \text{Avg S3 F1}$ (lower is better), and \textbf{\bfpr{}} (fraction of clean-class comments misclassified as toxic/hate under S3 attacks). For RQ3, we compute ERASER \textbf{Comprehensiveness} and \textbf{Sufficiency}~\cite{deyoung2020eraser} averaged over $10\%$, $20\%$, and $30\%$ token budgets. For RQ4, all systems are evaluated on the exact same \textbf{Matched-500} test subset ($n=500$, verified identical ground-truth alignment) using a unified \textbf{End-to-End S3 Latency} metric: mean per-sample inference time across the five S3 attack splits, summing normalizer/LLM generation time and downstream classifier forward pass. Statistical significance is assessed via paired bootstrap resampling~\cite{bergkirkpatrick2012} ($B = 10{,}000$ resamples) on sample-level predictions.

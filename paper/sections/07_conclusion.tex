@@ -1,0 +1,4 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented \ours{}, a hybrid defense combining evidence-aligned robust training with $+0.024$\,ms deterministic CPU normalization for Vietnamese toxic speech detection. Across multi-seed \vihsd{} evaluations, seven dataset--backbone combinations (\phobert{}, \xlmr{}, \visobert{} across \vihsd{}, \victsd{}, and \vsfc{}), strict zero-leakage holdout tests, and a Matched-500 latency benchmark, \ours{} consistently delivers the strongest adversarial robustness ($55.90\%$ three-seed Avg S3 on \phobert{}; $57.76\%$ on \visobert{}) and lowest benign false-positive rate ($21.72\%$) at $0.78$\,ms/sample---matching Qwen2.5-7B normalization at $\sim 437\times$ lower latency. Our stratified Natural Noisy analysis further clarifies when rule-based normalization helps versus hurts in-distribution slang, pointing directly toward lightweight gated normalization as a promising next step for real-world Vietnamese moderation systems.

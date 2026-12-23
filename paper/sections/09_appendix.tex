@@ -1,0 +1,10 @@
+\section{Appendix: Convergence Diagnostics and Checkpoint Audit}
+\label{app:videberta}
+
+\subsection{\videberta{} Non-Convergence Diagnostics}
+During cross-backbone evaluation, \code{Fsoft-AIC/videberta-base}~\cite{tran2023videberta} failed our automated non-vacuous convergence gates across all runs (both default mixed precision and \texttt{fp32} with learning rate $10^{-5}$ and class weights) and was therefore quarantined from Table~\ref{tab:rq2_cross} in favor of \visobert{}. Inspecting the checkpoint state dictionary revealed an unexpected key \code{deberta.embeddings.word_embeddings._weight} alongside \code{word_embeddings.weight} (maximum absolute difference $2.0664$), and training loss plateaued near random cross-entropy ($\ln 3 \approx 1.099$ on \vihsd{}; $\ln 2 \approx 0.693$ on \victsd{}) with near-complete collapse of minority Class~1 (Offensive F1 $\le 3.09\%$). Table~\ref{tab:app_videberta} documents the four quarantined \texttt{fp32} runs for transparency.
+
+\input{tables/tab_appendix_diagnostics}
+
+\subsection{Seed-2026 Early-Epoch Selection Audit}
+Table~\ref{tab:app_seed2026} summarizes epoch selection across the three \phobert{} \method{} seeds on \vihsd{}, explaining the elevated Clean F1 standard deviation reported in Table~\ref{tab:rq1_multiseed}: Seed~2026 maximized the composite dev score at Epoch~1 despite reaching $69.13\%$ Dev Clean F1 at Epoch~5.

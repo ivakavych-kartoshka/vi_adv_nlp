@@ -1,0 +1,42 @@
+\begin{table}[t]
+\centering
+\caption{Cross-dataset (\vihsd{}, \victsd{}, \vsfc{}) and cross-backbone (\phobert{}, \xlmr{}, \visobert{}) generalization (seed 42). Best Avg S3 and Compound S3 within each Dataset $\times$ Backbone block are in \textbf{bold}.}
+\label{tab:rq2_cross}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllrrrrr}
+\toprule
+Dataset & Backbone & Method & $n$ & Clean F1 & Avg S3 F1 & Comp.\ S3 F1 & $\deltaf$ ($\downarrow$) \\
+\midrule
+\multirow{10}{*}{\vihsd{}} & \multirow{4}{*}{\phobert{}} & Standard & 6680 & 66.61 & 50.63 & 44.79 & 15.98 \\
+ &  & \advtrain{} & 6680 & 65.98 & 52.46 & 46.07 & 13.52 \\
+ &  & \method{} & 6680 & 66.22 & 54.24 & 48.00 & 11.99 \\
+ &  & \ours{} & 6680 & 65.77 & \textbf{56.80} & \textbf{53.14} & \textbf{8.97} \\
+\cmidrule(lr){2-8}
+ & \multirow{3}{*}{\xlmr{}} & Standard & 6680 & 62.92 & 42.98 & 36.06 & 19.94 \\
+ &  & \method{} & 6680 & 63.62 & 52.18 & 46.35 & 11.44 \\
+ &  & \ours{} & 6680 & 63.27 & \textbf{55.44} & \textbf{53.92} & \textbf{7.83} \\
+\cmidrule(lr){2-8}
+ & \multirow{3}{*}{\visobert{}} & Standard & 6680 & 65.73 & 51.13 & 44.63 & 14.61 \\
+ &  & \method{} & 6680 & 65.58 & 53.60 & 46.33 & 11.99 \\
+ &  & \ours{} & 6680 & 65.38 & \textbf{57.76} & \textbf{55.23} & \textbf{7.62} \\
+\midrule
+\multirow{10}{*}{\victsd{}} & \multirow{4}{*}{\phobert{}} & Standard & 1000 & 71.98 & 53.82 & 44.80 & 18.16 \\
+ &  & \advtrain{} & 1000 & 72.13 & 63.70 & 58.23 & 8.43 \\
+ &  & \method{} & 1000 & 74.33 & 64.92 & 59.77 & 9.41 \\
+ &  & \ours{} & 1000 & 73.34 & \textbf{65.41} & \textbf{62.90} & \textbf{7.93} \\
+\cmidrule(lr){2-8}
+ & \multirow{3}{*}{\xlmr{}} & Standard & 1000 & 70.99 & 57.64 & 56.74 & 13.35 \\
+ &  & \method{} & 1000 & 71.81 & 63.65 & 61.19 & 8.15 \\
+ &  & \ours{} & 1000 & 71.41 & \textbf{64.24} & \textbf{63.02} & \textbf{7.17} \\
+\cmidrule(lr){2-8}
+ & \multirow{3}{*}{\visobert{}} & Standard & 1000 & 70.07 & 58.48 & 59.00 & 11.59 \\
+ &  & \method{} & 1000 & 68.86 & 62.37 & 58.66 & \textbf{6.49} \\
+ &  & \ours{} & 1000 & 69.65 & \textbf{62.83} & \textbf{59.96} & 6.82 \\
+\midrule
+\multirow{4}{*}{\vsfc{}} & \multirow{4}{*}{\phobert{}} & Standard & 3166 & 82.42 & 62.45 & 55.23 & 19.97 \\
+ &  & \advtrain{} & 3166 & 85.25 & 72.25 & 66.35 & 13.00 \\
+ &  & \method{} & 3166 & 84.12 & 72.32 & 66.33 & 11.80 \\
+ &  & \ours{} & 3166 & 84.12 & \textbf{74.76} & \textbf{71.09} & \textbf{9.36} \\
+\bottomrule
+\end{tabular}}
+\end{table}
