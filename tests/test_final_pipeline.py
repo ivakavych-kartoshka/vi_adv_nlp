@@ -318,13 +318,44 @@ class TestViAdvFinalPipeline(unittest.TestCase):
                 self.assertTrue((out_dir / fname).exists(), f"Missing {fname}")
 
     def test_preflight_cli_flags_and_lf_line_endings(self) -> None:
-        for name in ("run_ec2_final_all.sh", "run_gold_iou_eval.sh", "run_local_tests.sh"):
+        for name in ("run_ec2_final_all.sh", "run_gold_iou_eval.sh", "run_local_tests.sh", "run_ec2_package_b.sh"):
             sh_file = ROOT / "scripts" / name
             raw = sh_file.read_bytes()
             self.assertNotIn(b"\r\n", raw, f"CRLF line ending found in {sh_file}")
 
-        errors = validate_shell_cli_flags(ROOT / "scripts" / "run_ec2_final_all.sh", ROOT)
-        self.assertEqual(errors, [], f"CLI flag mismatches found: {errors}")
+        for name in ("run_ec2_final_all.sh", "run_ec2_package_b.sh"):
+            errors = validate_shell_cli_flags(ROOT / "scripts" / name, ROOT)
+            self.assertEqual(errors, [], f"CLI flag mismatches found in {name}: {errors}")
+
+    def test_package_b_outspec_and_gated_rulenorm(self) -> None:
+        import random
+        from scripts.eval_package_b_extras import (
+            GATE_POLICIES,
+            apply_gated_predictions,
+            apply_outspec_transform,
+        )
+
+        norm = ClassicalVietnameseNormalizer()
+        s = "thằng ngu này viết bài quá tệ luôn"
+        for key in ("homoglyph_s3", "slash_sep_s3", "sym_leet_s3", "char_perturb_s3"):
+            pert = apply_outspec_transform(s, key, random.Random(42))
+            self.assertNotEqual(pert, s, f"{key} produced no change")
+            self.assertNotEqual(norm.normalize(pert), norm.normalize(s), f"{key} leaked into RuleNorm")
+
+        texts = [
+            "Sản phẩm dùng rất tốt.",       # clean -> keep raw
+            "bọn này ngu ko biết gì",       # teencode only -> keep raw under both gates
+            "san pham nay dung rat tot",    # no_diacritics -> trigger Gate A, keep raw under Gate B
+            "đồ r.á.c ch3t nguuu",          # obfuscation -> trigger both gates
+        ]
+        raw_p = [0, 1, 2, 1]
+        norm_p = [2, 0, 0, 2]
+        g_a, trig_a = apply_gated_predictions(texts, raw_p, norm_p, GATE_POLICIES["gate_obf_or_nodiac"])
+        g_b, trig_b = apply_gated_predictions(texts, raw_p, norm_p, GATE_POLICIES["gate_obf_only"])
+        self.assertEqual(trig_a, 2)
+        self.assertEqual(g_a, [0, 1, 0, 2])
+        self.assertEqual(trig_b, 1)
+        self.assertEqual(g_b, [0, 1, 2, 2])
 
 
 if __name__ == "__main__":

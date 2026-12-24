@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\caption{Out-of-specification obfuscation benchmark on \vihsd{} test ($n=6{,}680$, \phobert{} seed~42). All four perturbations lie strictly outside \rulenorm{}'s regex and lexicon. Best Macro-F1 per attack column and lowest $\deltaf$ are in \textbf{bold}.}
+\label{tab:outspec_obfuscation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+System & Clean & Homoglyph & Slash-Sep & Sym-Leet & Char-Pert. & Avg OutSpec & Avg $\deltaf$ ($\downarrow$) & Benign FPR ($\downarrow$) \\
+\midrule
+PhoBERT Standard & \textbf{66.61} & 56.80 & \textbf{56.53} & 56.85 & 61.34 & 57.88 & 8.73 & \textbf{13.48} \\
+PhoBERT \advtrain{} & 65.98 & 57.94 & 55.34 & 57.30 & 61.59 & 58.04 & 7.94 & 18.41 \\
+PhoBERT \advtrain{}+\rulenorm{} & 65.41 & 57.68 & 55.55 & 56.59 & 60.61 & 57.61 & 7.80 & 19.18 \\
+PhoBERT \method{} & 66.22 & \textbf{60.51} & 55.67 & \textbf{59.00} & \textbf{63.27} & \textbf{59.61} & 6.61 & 16.38 \\
+PhoBERT \ours{} & 65.77 & 60.28 & 55.35 & 58.38 & 63.11 & 59.28 & \textbf{6.49} & 17.18 \\
+\bottomrule
+\end{tabular}}
+\end{table}

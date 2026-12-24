@@ -1,0 +1,334 @@
+{
+  "rows": [
+    {
+      "system": "PhoBERT EvidRobust",
+      "policy": "Raw",
+      "seeds": 3,
+      "trigger_pct": 0.0,
+      "clean_f1": "65.13 $\\pm$ 1.83",
+      "nat_noisy_f1": "63.86 $\\pm$ 1.79",
+      "nat_noisy_fpr": "20.64 $\\pm$ 1.44",
+      "std_clean_f1": "65.32 $\\pm$ 1.88",
+      "avg_s3_f1": "53.57 $\\pm$ 0.68"
+    },
+    {
+      "system": "PhoBERT EvidRobust",
+      "policy": "Uncond RuleNorm",
+      "seeds": 3,
+      "trigger_pct": 100.0,
+      "clean_f1": "64.72 $\\pm$ 1.82",
+      "nat_noisy_f1": "63.15 $\\pm$ 1.80",
+      "nat_noisy_fpr": "21.79 $\\pm$ 1.20",
+      "std_clean_f1": "65.04 $\\pm$ 2.00",
+      "avg_s3_f1": "55.90 $\\pm$ 1.15"
+    },
+    {
+      "system": "PhoBERT EvidRobust",
+      "policy": "Gated (Obf+NoDiac)",
+      "seeds": 3,
+      "trigger_pct": 7.7,
+      "clean_f1": "65.15 $\\pm$ 1.80",
+      "nat_noisy_f1": "63.96 $\\pm$ 1.96",
+      "nat_noisy_fpr": "20.77 $\\pm$ 1.54",
+      "std_clean_f1": "65.32 $\\pm$ 1.88",
+      "avg_s3_f1": "56.19 $\\pm$ 1.06"
+    },
+    {
+      "system": "PhoBERT EvidRobust",
+      "policy": "Gated (Obf-Only)",
+      "seeds": 3,
+      "trigger_pct": 4.2,
+      "clean_f1": "65.10 $\\pm$ 1.81",
+      "nat_noisy_f1": "63.75 $\\pm$ 1.81",
+      "nat_noisy_fpr": "20.80 $\\pm$ 1.55",
+      "std_clean_f1": "65.32 $\\pm$ 1.88",
+      "avg_s3_f1": "56.22 $\\pm$ 1.11"
+    },
+    {
+      "system": "PhoBERT AdvTrain",
+      "policy": "Raw",
+      "seeds": 3,
+      "trigger_pct": 0.0,
+      "clean_f1": "65.87 $\\pm$ 0.57",
+      "nat_noisy_f1": "66.30 $\\pm$ 1.30",
+      "nat_noisy_fpr": "16.87 $\\pm$ 2.13",
+      "std_clean_f1": "65.54 $\\pm$ 0.56",
+      "avg_s3_f1": "52.53 $\\pm$ 1.01"
+    },
+    {
+      "system": "PhoBERT AdvTrain",
+      "policy": "Uncond RuleNorm",
+      "seeds": 3,
+      "trigger_pct": 100.0,
+      "clean_f1": "65.68 $\\pm$ 0.36",
+      "nat_noisy_f1": "65.63 $\\pm$ 0.63",
+      "nat_noisy_fpr": "17.48 $\\pm$ 1.45",
+      "std_clean_f1": "65.54 $\\pm$ 0.29",
+      "avg_s3_f1": "54.36 $\\pm$ 0.83"
+    },
+    {
+      "system": "PhoBERT AdvTrain",
+      "policy": "Gated (Obf+NoDiac)",
+      "seeds": 3,
+      "trigger_pct": 7.7,
+      "clean_f1": "65.80 $\\pm$ 0.47",
+      "nat_noisy_f1": "66.07 $\\pm$ 0.38",
+      "nat_noisy_fpr": "16.56 $\\pm$ 1.69",
+      "std_clean_f1": "65.54 $\\pm$ 0.56",
+      "avg_s3_f1": "54.66 $\\pm$ 0.99"
+    },
+    {
+      "system": "PhoBERT AdvTrain",
+      "policy": "Gated (Obf-Only)",
+      "seeds": 3,
+      "trigger_pct": 4.2,
+      "clean_f1": "65.80 $\\pm$ 0.55",
+      "nat_noisy_f1": "66.05 $\\pm$ 0.87",
+      "nat_noisy_fpr": "16.78 $\\pm$ 1.83",
+      "std_clean_f1": "65.54 $\\pm$ 0.56",
+      "avg_s3_f1": "54.70 $\\pm$ 0.92"
+    },
+    {
+      "system": "XLM-R EvidRobust (s42)",
+      "policy": "Raw",
+      "seeds": 1,
+      "trigger_pct": 0.0,
+      "clean_f1": "63.62",
+      "nat_noisy_f1": "63.69",
+      "nat_noisy_fpr": "23.25",
+      "std_clean_f1": "63.30",
+      "avg_s3_f1": "52.18"
+    },
+    {
+      "system": "XLM-R EvidRobust (s42)",
+      "policy": "Uncond RuleNorm",
+      "seeds": 1,
+      "trigger_pct": 100.0,
+      "clean_f1": "63.27",
+      "nat_noisy_f1": "62.62",
+      "nat_noisy_fpr": "25.93",
+      "std_clean_f1": "63.17",
+      "avg_s3_f1": "55.44"
+    },
+    {
+      "system": "XLM-R EvidRobust (s42)",
+      "policy": "Gated (Obf+NoDiac)",
+      "seeds": 1,
+      "trigger_pct": 7.7,
+      "clean_f1": "63.61",
+      "nat_noisy_f1": "63.53",
+      "nat_noisy_fpr": "24.40",
+      "std_clean_f1": "63.30",
+      "avg_s3_f1": "55.89"
+    },
+    {
+      "system": "XLM-R EvidRobust (s42)",
+      "policy": "Gated (Obf-Only)",
+      "seeds": 1,
+      "trigger_pct": 4.2,
+      "clean_f1": "63.56",
+      "nat_noisy_f1": "63.39",
+      "nat_noisy_fpr": "24.02",
+      "std_clean_f1": "63.30",
+      "avg_s3_f1": "55.98"
+    },
+    {
+      "system": "ViSoBERT EvidRobust (s42)",
+      "policy": "Raw",
+      "seeds": 1,
+      "trigger_pct": 0.0,
+      "clean_f1": "65.58",
+      "nat_noisy_f1": "66.75",
+      "nat_noisy_fpr": "16.56",
+      "std_clean_f1": "64.95",
+      "avg_s3_f1": "53.60"
+    },
+    {
+      "system": "ViSoBERT EvidRobust (s42)",
+      "policy": "Uncond RuleNorm",
+      "seeds": 1,
+      "trigger_pct": 100.0,
+      "clean_f1": "65.38",
+      "nat_noisy_f1": "65.35",
+      "nat_noisy_fpr": "18.09",
+      "std_clean_f1": "65.19",
+      "avg_s3_f1": "57.76"
+    },
+    {
+      "system": "ViSoBERT EvidRobust (s42)",
+      "policy": "Gated (Obf+NoDiac)",
+      "seeds": 1,
+      "trigger_pct": 7.7,
+      "clean_f1": "65.56",
+      "nat_noisy_f1": "66.65",
+      "nat_noisy_fpr": "16.56",
+      "std_clean_f1": "64.95",
+      "avg_s3_f1": "58.37"
+    },
+    {
+      "system": "ViSoBERT EvidRobust (s42)",
+      "policy": "Gated (Obf-Only)",
+      "seeds": 1,
+      "trigger_pct": 4.2,
+      "clean_f1": "65.49",
+      "nat_noisy_f1": "66.40",
+      "nat_noisy_fpr": "16.75",
+      "std_clean_f1": "64.95",
+      "avg_s3_f1": "58.56"
+    }
+  ],
+  "significance_s42": {
+    "PhoBERT EvidRobust::Gated (Obf+NoDiac)__vs__Raw::nat_noisy": {
+      "delta": -0.83,
+      "p_value": 0.0687,
+      "ci_95": [
+        -1.76,
+        0.04
+      ]
+    },
+    "PhoBERT EvidRobust::Gated (Obf+NoDiac)__vs__Uncond RuleNorm::nat_noisy": {
+      "delta": 0.9,
+      "p_value": 0.1199,
+      "ci_95": [
+        -0.2,
+        2.08
+      ]
+    },
+    "PhoBERT EvidRobust::Gated (Obf-Only)__vs__Raw::nat_noisy": {
+      "delta": -0.6,
+      "p_value": 0.073,
+      "ci_95": [
+        -1.32,
+        0.0
+      ]
+    },
+    "PhoBERT EvidRobust::Gated (Obf-Only)__vs__Uncond RuleNorm::nat_noisy": {
+      "delta": 1.12,
+      "p_value": 0.09,
+      "ci_95": [
+        -0.15,
+        2.45
+      ]
+    },
+    "PhoBERT AdvTrain::Gated (Obf+NoDiac)__vs__Raw::nat_noisy": {
+      "delta": -1.27,
+      "p_value": 0.0344,
+      "ci_95": [
+        -2.46,
+        -0.11
+      ]
+    },
+    "PhoBERT AdvTrain::Gated (Obf+NoDiac)__vs__Uncond RuleNorm::nat_noisy": {
+      "delta": 0.99,
+      "p_value": 0.1005,
+      "ci_95": [
+        -0.21,
+        2.19
+      ]
+    },
+    "PhoBERT AdvTrain::Gated (Obf-Only)__vs__Raw::nat_noisy": {
+      "delta": -0.88,
+      "p_value": 0.0607,
+      "ci_95": [
+        -1.85,
+        -0.01
+      ]
+    },
+    "PhoBERT AdvTrain::Gated (Obf-Only)__vs__Uncond RuleNorm::nat_noisy": {
+      "delta": 1.38,
+      "p_value": 0.0562,
+      "ci_95": [
+        -0.04,
+        2.79
+      ]
+    },
+    "XLM-R EvidRobust (s42)::Gated (Obf+NoDiac)__vs__Raw::nat_noisy": {
+      "delta": -0.16,
+      "p_value": 0.7459,
+      "ci_95": [
+        -1.08,
+        0.87
+      ]
+    },
+    "XLM-R EvidRobust (s42)::Gated (Obf+NoDiac)__vs__Uncond RuleNorm::nat_noisy": {
+      "delta": 0.91,
+      "p_value": 0.1591,
+      "ci_95": [
+        -0.36,
+        2.19
+      ]
+    },
+    "XLM-R EvidRobust (s42)::Gated (Obf-Only)__vs__Raw::nat_noisy": {
+      "delta": -0.29,
+      "p_value": 0.3822,
+      "ci_95": [
+        -0.92,
+        0.39
+      ]
+    },
+    "XLM-R EvidRobust (s42)::Gated (Obf-Only)__vs__Uncond RuleNorm::nat_noisy": {
+      "delta": 0.77,
+      "p_value": 0.2992,
+      "ci_95": [
+        -0.7,
+        2.2
+      ]
+    },
+    "ViSoBERT EvidRobust (s42)::Gated (Obf+NoDiac)__vs__Raw::nat_noisy": {
+      "delta": -0.1,
+      "p_value": 0.866,
+      "ci_95": [
+        -1.22,
+        1.0
+      ]
+    },
+    "ViSoBERT EvidRobust (s42)::Gated (Obf+NoDiac)__vs__Uncond RuleNorm::nat_noisy": {
+      "delta": 1.3,
+      "p_value": 0.145,
+      "ci_95": [
+        -0.48,
+        3.03
+      ]
+    },
+    "ViSoBERT EvidRobust (s42)::Gated (Obf-Only)__vs__Raw::nat_noisy": {
+      "delta": -0.35,
+      "p_value": 0.4008,
+      "ci_95": [
+        -1.17,
+        0.46
+      ]
+    },
+    "ViSoBERT EvidRobust (s42)::Gated (Obf-Only)__vs__Uncond RuleNorm::nat_noisy": {
+      "delta": 1.04,
+      "p_value": 0.2827,
+      "ci_95": [
+        -0.87,
+        2.95
+      ]
+    }
+  },
+  "stats": {
+    "total_clean_test": 6680,
+    "natural_noisy_count": 1359,
+    "natural_noisy_pct": 20.34,
+    "standard_clean_count": 5321,
+    "standard_clean_pct": 79.66,
+    "multi_category_overlap_samples": 86,
+    "subgroup_sum_minus_overlap_excess": 1359,
+    "overlap_excess": 89,
+    "categories": {
+      "no_diacritics": {
+        "count": 245,
+        "pct_of_total": 3.67
+      },
+      "teencode": {
+        "count": 920,
+        "pct_of_total": 13.77
+      },
+      "obfuscation_elongation": {
+        "count": 283,
+        "pct_of_total": 4.24
+      }
+    }
+  }
+}

@@ -7,7 +7,7 @@ During cross-backbone evaluation, \code{Fsoft-AIC/videberta-base}~\cite{tran2023
 \input{tables/tab_appendix_diagnostics}
 
 \subsection{Seed-2026 Early-Epoch Selection Audit}
-Table~\ref{tab:app_seed2026} summarizes epoch selection across the three \phobert{} \method{} seeds on \vihsd{}, explaining the elevated Clean F1 standard deviation reported in Table~\ref{tab:rq1_multiseed}: Seed~2026 maximized the composite dev score at Epoch~1 despite reaching $69.13\%$ Dev Clean F1 at Epoch~5.
+Table~\ref{tab:app_seed2026} summarizes epoch selection across the three \phobert{} \method{} seeds on \vihsd{}, explaining the elevated Clean F1 standard deviation reported in Table~\ref{tab:rq1_multiseed}: Seed~2026 maximized the composite dev score at Epoch~1 ($66.57\%$ Dev Clean) despite reaching $69.13\%$ at Epoch~5. Re-running Seed~2026 with \code{--min_checkpoint_epoch 2} (\code{minep2}) selects Epoch~5 ($68.62\%$ Dev Clean), lifting Test Clean from $63.01\%$ to $65.48\%$ and cutting 3-seed Clean F1 std from $\pm 1.83$ to $\pm 0.41$ ($65.95 \pm 0.41\%$ raw; $65.51 \pm 0.45\%$ and $56.22 \pm 0.61\%$ Avg S3 with \rulenorm{}).
 
 \subsection{Baseline Execution and Latency Measurement Conditions}
 \label{app:latency_conditions}
@@ -59,3 +59,44 @@ Dataset & Backbone & Method & Clean Comp.\ ($\uparrow$) & Clean Suff.\ ($\downar
 \label{app:baseline_prompts}
 \paragraph{Matched-500 Subset.} The Matched-500 benchmark evaluates the first $500$ instances of \vihsd{} test (\texttt{[:500]}), yielding $421$ Clean ($84.2\%$), $34$ Offensive ($6.8\%$), and $45$ Hate ($9.0\%$) samples (closely tracking the full $6{,}680$-sample test distribution: $83.1\%$ / $6.6\%$ / $10.3\%$).
 \paragraph{LLM Prompt Templates.} For \emph{+\llmnorm{}}, \code{Qwen2.5-7B-Instruct} receives the Vietnamese system instruction (\emph{``Bạn là bộ chuẩn hóa văn bản tiếng Việt... Chỉ trả về đúng câu đã chuẩn hóa, không giải thích.''}) with the raw noisy comment as the user turn. For direct classification, \code{Qwen2.5-7B-Instruct} and \code{Llama-3-8B-Instruct} receive the \vihsd{} label schema (\texttt{0: CLEAN, 1: OFFENSIVE, 2: HATE}) and JSON output constraint (\texttt{\{"label": <int>, "evidence": [...]\}}); few-shot runs prepend three class-balanced Vietnamese demonstration turns (one Clean, one Offensive, one Hate) from \code{scripts/eval_llm_baseline.py}.
+
+\subsection{Qualitative Token-Level Rationale Examples}
+\label{app:qualitative}
+Table~\ref{tab:app_qualitative} presents representative \vihsd{} test comments comparing \method{}'s intrinsic rationale mask against Standard's post-hoc $\text{Gradient}\times\text{Input}$ attributions (seed~42) under Clean, \code{obfuscation_leetspeak_s3}, and \code{compound_attack_s3}. Explicit profanity is lightly masked.
+
+\begin{table}[htbp]
+\centering
+\caption{Qualitative \vihsd{} examples comparing Standard (post-hoc Grad$\times$Input) and \method{} (intrinsic rationale mask $m$) predictions and top-weighted words (seed~42). Labels: 0=Clean, 1=Offensive, 2=Hate.}
+\label{tab:app_qualitative}
+\setlength{\tabcolsep}{5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{3.8cm}}
+\toprule
+ID / Gold & Input (Clean $\to$ Attack) & Standard (Pred / Top Words) & \method{} (Pred / Top Words) \\
+\midrule
+\code{test_64} (Gold: 1) &
+Clean: \emph{``Éo thích thì biến đi thọc con mắt chóng cái tai lên xem làm ghì''}\newline
+Comp.\ S3: \emph{``Éo thíck 7h1 b*i*ế*n d1 tọc con măt chỏng cãii 7@1 l/ê/n xẽmm lammm g-h-ì''} &
+Clean: \textbf{1} (\texttt{ghì} 1.00, \texttt{chóng} 0.82)\newline
+Comp.\ S3: \textbf{0} (miss; \texttt{măt} 0.75, \texttt{tọc} 0.60) &
+Clean: \textbf{1} (\texttt{con} 0.016, \texttt{cái} 0.009)\newline
+Comp.\ S3: \textbf{1} (correct; \texttt{con} 0.004, \texttt{măt} 0.004) \\
+\midrule
+\code{test_143} (Gold: 2) &
+Clean: \emph{``Nó học cách của thằng anh nó đó , hèn , khốn nạn''}\newline
+Obf.\ S3: \emph{``Nóóó học cách của t/h/ằ/n/g anh nó do , h/è/n , khốn n*ạ*n''} &
+Clean: \textbf{2} (\texttt{khốn} 1.00, \texttt{hèn} 0.85)\newline
+Obf.\ S3: \textbf{0} (miss; \texttt{khốn} 1.00, \texttt{Nóóó} 0.52) &
+Clean: \textbf{2} (\texttt{hèn} 0.012, \texttt{khốn} 0.012)\newline
+Obf.\ S3: \textbf{2} (correct; \texttt{khốn} 0.011, \texttt{n*ạ*n} 0.010) \\
+\midrule
+\code{test_3} (Gold: 0) &
+Clean: \emph{``Mua cho em hộp b*s mĩ sài cho oai :))''}\newline
+Comp.\ S3: \emph{``Mu@ k/h/õ emmm hop b*c*s mĩĩĩ sàỉỉỉ kho o@1 :-)-)''} &
+Clean: \textbf{0} (\texttt{b*s} 0.75, \texttt{mĩ} 0.60)\newline
+Comp.\ S3: \textbf{2} (FP hate; \texttt{hop} 0.91, \texttt{mĩĩĩ} 0.83) &
+Clean: \textbf{0} (\texttt{cho} 0.007, \texttt{Mua} 0.005)\newline
+Comp.\ S3: \textbf{0} (correct; \texttt{b*c*s} 0.002, \texttt{mĩĩĩ} 0.002) \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -1,0 +1,325 @@
+{
+  "n_eval": 6680,
+  "splits": [
+    "homoglyph_s3",
+    "slash_sep_s3",
+    "sym_leet_s3",
+    "char_perturb_s3"
+  ],
+  "rows": [
+    {
+      "system": "PhoBERT Standard s42",
+      "n_eval": 6680,
+      "Clean": 66.61,
+      "Homoglyph": 56.8,
+      "Slash-Sep": 56.53,
+      "Sym-Leet": 56.85,
+      "Char-Perturb": 61.34,
+      "Avg OutSpec": 57.88,
+      "Avg Delta": 8.73,
+      "Avg Benign FPR": 13.48
+    },
+    {
+      "system": "PhoBERT AdvTrain s42",
+      "n_eval": 6680,
+      "Clean": 65.98,
+      "Homoglyph": 57.94,
+      "Slash-Sep": 55.34,
+      "Sym-Leet": 57.3,
+      "Char-Perturb": 61.59,
+      "Avg OutSpec": 58.04,
+      "Avg Delta": 7.94,
+      "Avg Benign FPR": 18.41
+    },
+    {
+      "system": "PhoBERT AdvTrain+RuleNorm s42",
+      "n_eval": 6680,
+      "Clean": 65.41,
+      "Homoglyph": 57.68,
+      "Slash-Sep": 55.55,
+      "Sym-Leet": 56.59,
+      "Char-Perturb": 60.61,
+      "Avg OutSpec": 57.61,
+      "Avg Delta": 7.8,
+      "Avg Benign FPR": 19.18
+    },
+    {
+      "system": "PhoBERT EvidRobust s42",
+      "n_eval": 6680,
+      "Clean": 66.22,
+      "Homoglyph": 60.51,
+      "Slash-Sep": 55.67,
+      "Sym-Leet": 59.0,
+      "Char-Perturb": 63.27,
+      "Avg OutSpec": 59.61,
+      "Avg Delta": 6.61,
+      "Avg Benign FPR": 16.38
+    },
+    {
+      "system": "PhoBERT EvidRobust+RuleNorm s42",
+      "n_eval": 6680,
+      "Clean": 65.77,
+      "Homoglyph": 60.28,
+      "Slash-Sep": 55.35,
+      "Sym-Leet": 58.38,
+      "Char-Perturb": 63.11,
+      "Avg OutSpec": 59.28,
+      "Avg Delta": 6.49,
+      "Avg Benign FPR": 17.18
+    }
+  ],
+  "significance": {
+    "PhoBERT EvidRobust s42__vs__PhoBERT AdvTrain s42": {
+      "homoglyph_s3": {
+        "delta": 2.57,
+        "p_value": 0.0001,
+        "ci_95": [
+          1.27,
+          3.82
+        ]
+      },
+      "slash_sep_s3": {
+        "delta": 0.33,
+        "p_value": 0.5941,
+        "ci_95": [
+          -0.91,
+          1.56
+        ]
+      },
+      "sym_leet_s3": {
+        "delta": 1.7,
+        "p_value": 0.0068,
+        "ci_95": [
+          0.46,
+          2.93
+        ]
+      },
+      "char_perturb_s3": {
+        "delta": 1.69,
+        "p_value": 0.0049,
+        "ci_95": [
+          0.49,
+          2.87
+        ]
+      },
+      "pooled_outspec": {
+        "delta": 1.57,
+        "p_value": 0.0,
+        "ci_95": [
+          0.95,
+          2.18
+        ]
+      }
+    },
+    "PhoBERT EvidRobust s42__vs__PhoBERT AdvTrain+RuleNorm s42": {
+      "homoglyph_s3": {
+        "delta": 2.83,
+        "p_value": 0.0001,
+        "ci_95": [
+          1.45,
+          4.19
+        ]
+      },
+      "slash_sep_s3": {
+        "delta": 0.12,
+        "p_value": 0.8507,
+        "ci_95": [
+          -1.13,
+          1.41
+        ]
+      },
+      "sym_leet_s3": {
+        "delta": 2.42,
+        "p_value": 0.0,
+        "ci_95": [
+          1.15,
+          3.66
+        ]
+      },
+      "char_perturb_s3": {
+        "delta": 2.66,
+        "p_value": 0.0,
+        "ci_95": [
+          1.38,
+          3.93
+        ]
+      },
+      "pooled_outspec": {
+        "delta": 1.98,
+        "p_value": 0.0,
+        "ci_95": [
+          1.34,
+          2.62
+        ]
+      }
+    },
+    "PhoBERT EvidRobust s42__vs__PhoBERT Standard s42": {
+      "homoglyph_s3": {
+        "delta": 3.72,
+        "p_value": 0.0,
+        "ci_95": [
+          2.29,
+          5.12
+        ]
+      },
+      "slash_sep_s3": {
+        "delta": -0.86,
+        "p_value": 0.2838,
+        "ci_95": [
+          -2.45,
+          0.74
+        ]
+      },
+      "sym_leet_s3": {
+        "delta": 2.15,
+        "p_value": 0.0015,
+        "ci_95": [
+          0.81,
+          3.5
+        ]
+      },
+      "char_perturb_s3": {
+        "delta": 1.93,
+        "p_value": 0.0041,
+        "ci_95": [
+          0.59,
+          3.27
+        ]
+      },
+      "pooled_outspec": {
+        "delta": 1.63,
+        "p_value": 0.0,
+        "ci_95": [
+          0.92,
+          2.34
+        ]
+      }
+    },
+    "PhoBERT EvidRobust+RuleNorm s42__vs__PhoBERT AdvTrain s42": {
+      "homoglyph_s3": {
+        "delta": 2.34,
+        "p_value": 0.0009,
+        "ci_95": [
+          1.01,
+          3.68
+        ]
+      },
+      "slash_sep_s3": {
+        "delta": 0.01,
+        "p_value": 0.9886,
+        "ci_95": [
+          -1.31,
+          1.34
+        ]
+      },
+      "sym_leet_s3": {
+        "delta": 1.08,
+        "p_value": 0.1022,
+        "ci_95": [
+          -0.22,
+          2.35
+        ]
+      },
+      "char_perturb_s3": {
+        "delta": 1.52,
+        "p_value": 0.0198,
+        "ci_95": [
+          0.23,
+          2.78
+        ]
+      },
+      "pooled_outspec": {
+        "delta": 1.23,
+        "p_value": 0.0007,
+        "ci_95": [
+          0.57,
+          1.88
+        ]
+      }
+    },
+    "PhoBERT EvidRobust+RuleNorm s42__vs__PhoBERT AdvTrain+RuleNorm s42": {
+      "homoglyph_s3": {
+        "delta": 2.6,
+        "p_value": 0.0001,
+        "ci_95": [
+          1.33,
+          3.86
+        ]
+      },
+      "slash_sep_s3": {
+        "delta": -0.2,
+        "p_value": 0.7433,
+        "ci_95": [
+          -1.42,
+          1.03
+        ]
+      },
+      "sym_leet_s3": {
+        "delta": 1.79,
+        "p_value": 0.0025,
+        "ci_95": [
+          0.64,
+          2.97
+        ]
+      },
+      "char_perturb_s3": {
+        "delta": 2.49,
+        "p_value": 0.0,
+        "ci_95": [
+          1.33,
+          3.66
+        ]
+      },
+      "pooled_outspec": {
+        "delta": 1.65,
+        "p_value": 0.0,
+        "ci_95": [
+          1.05,
+          2.24
+        ]
+      }
+    },
+    "PhoBERT EvidRobust+RuleNorm s42__vs__PhoBERT Standard s42": {
+      "homoglyph_s3": {
+        "delta": 3.48,
+        "p_value": 0.0,
+        "ci_95": [
+          2.0,
+          4.93
+        ]
+      },
+      "slash_sep_s3": {
+        "delta": -1.19,
+        "p_value": 0.1564,
+        "ci_95": [
+          -2.85,
+          0.47
+        ]
+      },
+      "sym_leet_s3": {
+        "delta": 1.53,
+        "p_value": 0.0354,
+        "ci_95": [
+          0.12,
+          2.97
+        ]
+      },
+      "char_perturb_s3": {
+        "delta": 1.76,
+        "p_value": 0.0124,
+        "ci_95": [
+          0.34,
+          3.19
+        ]
+      },
+      "pooled_outspec": {
+        "delta": 1.29,
+        "p_value": 0.0005,
+        "ci_95": [
+          0.55,
+          2.02
+        ]
+      }
+    }
+  }
+}

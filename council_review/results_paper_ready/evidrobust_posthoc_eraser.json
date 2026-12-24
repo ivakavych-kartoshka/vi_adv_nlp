@@ -1,0 +1,48 @@
+{
+  "checkpoint_dir": "phobert_evidence_robust_s42",
+  "max_samples": 300,
+  "clean": {
+    "posthoc_grad_x_input": {
+      "comprehensiveness@0.10": 0.052725251273562514,
+      "comprehensiveness@0.20": 0.06678576967368523,
+      "comprehensiveness@0.30": 0.08251627805332343,
+      "sufficiency@0.10": 0.148752299391975,
+      "sufficiency@0.20": 0.12589398926744857,
+      "sufficiency@0.30": 0.09799660204909742,
+      "comprehensiveness": 0.0673424330001904,
+      "sufficiency": 0.12421429690284035
+    },
+    "intrinsic_rationale_head": {
+      "comprehensiveness@0.10": 0.049016252389798565,
+      "comprehensiveness@0.20": 0.08145187175522248,
+      "comprehensiveness@0.30": 0.09576357330506047,
+      "sufficiency@0.10": 0.12318144483491779,
+      "sufficiency@0.20": 0.08985541548579931,
+      "sufficiency@0.30": 0.07779889939973751,
+      "comprehensiveness": 0.07541056581669384,
+      "sufficiency": 0.09694525324015153
+    }
+  },
+  "compound_attack_s3": {
+    "posthoc_grad_x_input": {
+      "comprehensiveness@0.10": 0.05200263512631258,
+      "comprehensiveness@0.20": 0.07561775640894969,
+      "comprehensiveness@0.30": 0.0837591486920913,
+      "sufficiency@0.10": 0.1789378920973589,
+      "sufficiency@0.20": 0.13543962405373652,
+      "sufficiency@0.30": 0.10758844282478094,
+      "comprehensiveness": 0.07045984674245119,
+      "sufficiency": 0.14065531965862546
+    },
+    "intrinsic_rationale_head": {
+      "comprehensiveness@0.10": 0.07388724969079097,
+      "comprehensiveness@0.20": 0.09358983697990576,
+      "comprehensiveness@0.30": 0.12312599062919617,
+      "sufficiency@0.10": 0.12089099671691655,
+      "sufficiency@0.20": 0.08396777723915876,
+      "sufficiency@0.30": 0.055146127250045536,
+      "comprehensiveness": 0.09686769243329763,
+      "sufficiency": 0.08666830040204028
+    }
+  }
+}

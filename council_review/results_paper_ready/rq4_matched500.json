@@ -39,7 +39,7 @@
       "formula": "mean_{m in S3}(adversarial[m].ms_per_sample)"
     }
   ],
-  "rulenorm_cpu_ms_per_sample": 0.0223,
+  "rulenorm_cpu_ms_per_sample": 0.0236,
   "bootstrap_resamples": 10000,
   "seed": 42,
   "rows": [
@@ -119,6 +119,22 @@
       "Obfusc.": 52.49,
       "Compound": 44.79,
       "Avg S3": 52.44,
+      "Clean Lat (ms)": 0.77,
+      "Latency (ms/sample)": 0.77,
+      "Slowdown vs Ours": "1.00x"
+    },
+    {
+      "system": "AdvTrain+RuleNorm s42",
+      "n_eval": 500,
+      "source_n_eval": 6680,
+      "predictions_verified": true,
+      "Clean": 65.0,
+      "Drop": 56.73,
+      "Swap": 40.17,
+      "Teencode": 63.25,
+      "Obfusc.": 61.77,
+      "Compound": 49.32,
+      "Avg S3": 54.25,
       "Clean Lat (ms)": 0.77,
       "Latency (ms/sample)": 0.77,
       "Slowdown vs Ours": "1.00x"
@@ -451,6 +467,130 @@
         ],
         "f1_baseline": 51.85,
         "f1_ours": 56.81
+      }
+    },
+    "EvidRobust+RuleNorm s42__vs__AdvTrain+RuleNorm s42": {
+      "diacritic_drop_s3": {
+        "delta": 4.63,
+        "p_value": 0.0528,
+        "ci_95": [
+          -0.11,
+          9.28
+        ],
+        "f1_baseline": 56.73,
+        "f1_ours": 61.36
+      },
+      "diacritic_swap_s3": {
+        "delta": 7.83,
+        "p_value": 0.0003,
+        "ci_95": [
+          3.66,
+          11.87
+        ],
+        "f1_baseline": 40.17,
+        "f1_ours": 48.0
+      },
+      "teencode_phonetic_s3": {
+        "delta": 1.52,
+        "p_value": 0.5724,
+        "ci_95": [
+          -3.78,
+          6.79
+        ],
+        "f1_baseline": 63.25,
+        "f1_ours": 64.78
+      },
+      "obfuscation_leetspeak_s3": {
+        "delta": 0.57,
+        "p_value": 0.8061,
+        "ci_95": [
+          -4.15,
+          5.19
+        ],
+        "f1_baseline": 61.77,
+        "f1_ours": 62.34
+      },
+      "compound_attack_s3": {
+        "delta": 1.62,
+        "p_value": 0.4111,
+        "ci_95": [
+          -2.33,
+          5.34
+        ],
+        "f1_baseline": 49.32,
+        "f1_ours": 50.94
+      },
+      "pooled_s3": {
+        "delta": 3.54,
+        "p_value": 0.0008,
+        "ci_95": [
+          1.63,
+          5.46
+        ],
+        "f1_baseline": 53.27,
+        "f1_ours": 56.81
+      }
+    },
+    "AdvTrain+RuleNorm s42__vs__AdvTrain s42": {
+      "diacritic_drop_s3": {
+        "delta": -3.94,
+        "p_value": 0.0616,
+        "ci_95": [
+          -8.05,
+          0.22
+        ],
+        "f1_baseline": 60.67,
+        "f1_ours": 56.73
+      },
+      "diacritic_swap_s3": {
+        "delta": -3.65,
+        "p_value": 0.0037,
+        "ci_95": [
+          -5.99,
+          -1.28
+        ],
+        "f1_baseline": 43.83,
+        "f1_ours": 40.17
+      },
+      "teencode_phonetic_s3": {
+        "delta": 2.85,
+        "p_value": 0.3089,
+        "ci_95": [
+          -2.64,
+          8.4
+        ],
+        "f1_baseline": 60.41,
+        "f1_ours": 63.25
+      },
+      "obfuscation_leetspeak_s3": {
+        "delta": 9.28,
+        "p_value": 0.0011,
+        "ci_95": [
+          3.68,
+          14.87
+        ],
+        "f1_baseline": 52.49,
+        "f1_ours": 61.77
+      },
+      "compound_attack_s3": {
+        "delta": 4.54,
+        "p_value": 0.0459,
+        "ci_95": [
+          0.07,
+          8.9
+        ],
+        "f1_baseline": 44.79,
+        "f1_ours": 49.32
+      },
+      "pooled_s3": {
+        "delta": 1.75,
+        "p_value": 0.0719,
+        "ci_95": [
+          -0.16,
+          3.67
+        ],
+        "f1_baseline": 51.52,
+        "f1_ours": 53.27
       }
     }
   },

@@ -1,4 +1,4 @@
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \caption{Quarantined \videberta{} (\texttt{fp32}, $\text{lr}=10^{-5}$) convergence diagnostics. All four runs plateaued near random cross-entropy ($\ln 3 \approx 1.099$ on \vihsd{}; $\ln 2 \approx 0.693$ on \victsd{}) and were excluded from main tables.}
 \label{tab:app_videberta}
@@ -15,18 +15,22 @@ Dataset & Method & Train Loss (Ep 1 $\to$ 5) & Clean F1 & Per-Class F1 (C0 / C1 
 \end{tabular}}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
-\caption{Checkpoint selection audit across the three \phobert{} \method{} seeds on \vihsd{}.}
+\caption{Checkpoint selection audit across the three \phobert{} \method{} seeds on \vihsd{}, including the \code{min_checkpoint_epoch=2} (\code{minep2}) mitigation run.}
 \label{tab:app_seed2026}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{rrrrrrr}
+\begin{tabular}{lrrrrrr}
 \toprule
-Seed & Selected Ep & Dev Clean F1 & Dev Adv F1 & Best Dev Clean Ep (F1) & Test Clean F1 & Test Avg S3 F1 \\
+Seed / Setting & Selected Ep & Dev Clean F1 & Dev Adv F1 & Best Dev Clean Ep (F1) & Test Clean F1 & Test Avg S3 F1 \\
 \midrule
 42 & 4 & 69.65 & 57.42 & 5 (70.18) & 66.22 & 54.24 \\
 123 & 5 & 68.98 & 54.02 & 5 (68.98) & 66.15 & 53.60 \\
-2026 & 1 & 66.57 & 57.14 & 5 (69.13) & 63.01 & 52.88 \\
+2026 (default) & 1 & 66.57 & 57.14 & 5 (69.13) & 63.01 & 52.88 \\
+2026 (\code{minep2}) & 5 & 68.62 & 54.71 & 5 (68.62) & 65.48 & 53.25 \\
+\midrule
+3-seed Mean (w/ \code{minep2}, Raw) & -- & -- & -- & -- & 65.95 $\pm$ 0.41 & 53.70 $\pm$ 0.50 \\
+3-seed Mean (w/ \code{minep2}, +\rulenorm{}) & -- & -- & -- & -- & 65.51 $\pm$ 0.45 & 56.22 $\pm$ 0.61 \\
 \bottomrule
 \end{tabular}}
 \end{table}

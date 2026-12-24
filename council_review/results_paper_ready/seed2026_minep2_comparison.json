@@ -1,0 +1,33 @@
+{
+  "original_s2026_raw": {
+    "clean_f1": 63.01,
+    "avg_s3_f1": 52.88,
+    "compound_s3_f1": 48.61
+  },
+  "original_s2026_rulenorm": {
+    "clean_f1": 62.62,
+    "avg_s3_f1": 54.6,
+    "compound_s3_f1": 52.15
+  },
+  "minep2_s2026_selected_epoch": 5,
+  "minep2_s2026_raw": {
+    "clean_f1": 65.48,
+    "avg_s3_f1": 53.25,
+    "compound_s3_f1": 46.33
+  },
+  "minep2_s2026_rulenorm": {
+    "clean_f1": 64.99,
+    "avg_s3_f1": 55.58,
+    "compound_s3_f1": 51.86
+  },
+  "multiseed_3s_with_minep2_raw": {
+    "clean_f1": "65.95 ± 0.41",
+    "avg_s3_f1": "53.70 ± 0.50",
+    "compound_s3_f1": "47.00 ± 0.88"
+  },
+  "multiseed_3s_with_minep2_rulenorm": {
+    "clean_f1": "65.51 ± 0.45",
+    "avg_s3_f1": "56.22 ± 0.61",
+    "compound_s3_f1": "52.67 ± 0.71"
+  }
+}

@@ -410,6 +410,7 @@ def build_all_artifacts(
         ("PhoBERT +Seq2SeqNorm (s42)", ["phobert_standard_s42"], "eval_results_seq2seq_norm.json"),
         ("PhoBERT WordSeg Standard (s42)", ["phobert_wordseg_standard_s42"], "eval_results.json"),
         ("PhoBERT AdvTrain", ["phobert_adv_train_s42", "phobert_adv_train_s123", "phobert_adv_train_s2026"], "eval_results.json"),
+        ("PhoBERT AdvTrain+RuleNorm", ["phobert_adv_train_s42", "phobert_adv_train_s123", "phobert_adv_train_s2026"], "eval_results_rulenorm.json"),
         ("PhoBERT EvidRobust", ["phobert_evidence_robust_s42", "phobert_evidence_robust_s123", "phobert_evidence_robust_s2026"], "eval_results.json"),
         ("PhoBERT EvidRobust+RuleNorm", ["phobert_evidence_robust_s42", "phobert_evidence_robust_s123", "phobert_evidence_robust_s2026"], "eval_results_rulenorm.json"),
     ]
@@ -449,16 +450,22 @@ def build_all_artifacts(
     t2_specs = [
         ("vihsd", "PhoBERT-v2", "Standard", "phobert_standard_s42", "eval_results.json"),
         ("vihsd", "PhoBERT-v2", "AdvTrain", "phobert_adv_train_s42", "eval_results.json"),
+        ("vihsd", "PhoBERT-v2", "AdvTrain+RuleNorm", "phobert_adv_train_s42", "eval_results_rulenorm.json"),
         ("vihsd", "PhoBERT-v2", "EvidRobust", "phobert_evidence_robust_s42", "eval_results.json"),
         ("vihsd", "PhoBERT-v2", "EvidRobust+RuleNorm", "phobert_evidence_robust_s42", "eval_results_rulenorm.json"),
         ("vihsd", "XLM-R", "Standard", "xlmr_standard_s42", "eval_results.json"),
+        ("vihsd", "XLM-R", "AdvTrain", "xlmr_adv_train_s42", "eval_results.json"),
+        ("vihsd", "XLM-R", "AdvTrain+RuleNorm", "xlmr_adv_train_s42", "eval_results_rulenorm.json"),
         ("vihsd", "XLM-R", "EvidRobust", "xlmr_evidence_robust_s42", "eval_results.json"),
         ("vihsd", "XLM-R", "EvidRobust+RuleNorm", "xlmr_evidence_robust_s42", "eval_results_rulenorm.json"),
         ("vihsd", "ViSoBERT", "Standard", "visobert_standard_s42", "eval_results.json"),
+        ("vihsd", "ViSoBERT", "AdvTrain", "visobert_adv_train_s42", "eval_results.json"),
+        ("vihsd", "ViSoBERT", "AdvTrain+RuleNorm", "visobert_adv_train_s42", "eval_results_rulenorm.json"),
         ("vihsd", "ViSoBERT", "EvidRobust", "visobert_evidence_robust_s42", "eval_results.json"),
         ("vihsd", "ViSoBERT", "EvidRobust+RuleNorm", "visobert_evidence_robust_s42", "eval_results_rulenorm.json"),
         ("victsd", "PhoBERT-v2", "Standard", "phobert_standard_s42", "eval_results.json"),
         ("victsd", "PhoBERT-v2", "AdvTrain", "phobert_adv_train_s42", "eval_results.json"),
+        ("victsd", "PhoBERT-v2", "AdvTrain+RuleNorm", "phobert_adv_train_s42", "eval_results_rulenorm.json"),
         ("victsd", "PhoBERT-v2", "EvidRobust", "phobert_evidence_robust_s42", "eval_results.json"),
         ("victsd", "PhoBERT-v2", "EvidRobust+RuleNorm", "phobert_evidence_robust_s42", "eval_results_rulenorm.json"),
         ("victsd", "XLM-R", "Standard", "xlmr_standard_s42", "eval_results.json"),
@@ -469,6 +476,7 @@ def build_all_artifacts(
         ("victsd", "ViSoBERT", "EvidRobust+RuleNorm", "visobert_evidence_robust_s42", "eval_results_rulenorm.json"),
         ("uit_vsfc", "PhoBERT-v2", "Standard", "phobert_standard_s42", "eval_results.json"),
         ("uit_vsfc", "PhoBERT-v2", "AdvTrain", "phobert_adv_train_s42", "eval_results.json"),
+        ("uit_vsfc", "PhoBERT-v2", "AdvTrain+RuleNorm", "phobert_adv_train_s42", "eval_results_rulenorm.json"),
         ("uit_vsfc", "PhoBERT-v2", "EvidRobust", "phobert_evidence_robust_s42", "eval_results.json"),
         ("uit_vsfc", "PhoBERT-v2", "EvidRobust+RuleNorm", "phobert_evidence_robust_s42", "eval_results_rulenorm.json"),
     ]
@@ -546,6 +554,7 @@ def build_all_artifacts(
         ("w/o Consistency ($\\alpha=0$)", "ablation_wo_cons_s42"),
         ("w/o Evidence Align ($\\beta=0$)", "ablation_wo_evid_s42"),
         ("w/o Sparsity ($\\gamma=0$)", "ablation_wo_sparse_s42"),
+        ("Pooling Only ($\\alpha=\\beta=\\gamma=0$)", "ablation_pooling_only_s42"),
     ]
     t4_rows: List[Dict[str, Any]] = []
     for label, rn in t4_specs:

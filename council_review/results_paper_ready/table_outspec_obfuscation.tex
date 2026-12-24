@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+System & Clean & Homogl. & Slash & Sym-Leet & Char-Pert. & Avg OutSpec & $\Delta$ & Benign FPR \\
+\midrule
+PhoBERT Standard s42 & 66.61 & 56.80 & 56.53 & 56.85 & 61.34 & 57.88 & 8.73 & 13.48 \\
+PhoBERT AdvTrain s42 & 65.98 & 57.94 & 55.34 & 57.30 & 61.59 & 58.04 & 7.94 & 18.41 \\
+PhoBERT AdvTrain+RuleNorm s42 & 65.41 & 57.68 & 55.55 & 56.59 & 60.61 & 57.61 & 7.80 & 19.18 \\
+PhoBERT EvidRobust s42 & 66.22 & 60.51 & 55.67 & 59.00 & 63.27 & 59.61 & 6.61 & 16.38 \\
+PhoBERT EvidRobust+RuleNorm s42 & 65.77 & 60.28 & 55.35 & 58.38 & 63.11 & 59.28 & 6.49 & 17.18 \\
+\bottomrule
+\end{tabular}
+\caption{Out-of-specification obfuscation evaluation on ViHSD test ($n=6,680$, zero overlap with \texttt{RuleNorm} rules).}
+\end{table}

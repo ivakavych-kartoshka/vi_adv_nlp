@@ -188,6 +188,12 @@ def run_matched500_eval(
             "lat_kind": "direct",
         },
         {
+            "name": "AdvTrain+RuleNorm s42",
+            "eval_json": runs_dir / "phobert_adv_train_s42" / "eval_results_rulenorm.json",
+            "pred_json": runs_dir / "phobert_adv_train_s42" / "eval_results_rulenorm_predictions.json",
+            "lat_kind": "rulenorm",
+        },
+        {
             "name": "EvidRobust s42",
             "eval_json": runs_dir / "phobert_evidence_robust_s42" / "eval_results.json",
             "pred_json": runs_dir / "phobert_evidence_robust_s42" / "eval_results_predictions.json",
@@ -324,12 +330,18 @@ def run_matched500_eval(
                 r["Slowdown vs Ours"] = f"{float(r['Latency (ms/sample)']) / float(ours_lat):.2f}x"
 
     significance: Dict[str, Any] = {}
-    for ours_name in ("EvidRobust s42", "EvidRobust+RuleNorm s42"):
-        if ours_name not in preds_by_sys:
+    sig_pairs = [
+        ("EvidRobust s42", "+LLM-Norm Qwen2.5"),
+        ("EvidRobust s42", "+Seq2SeqNorm"),
+        ("EvidRobust+RuleNorm s42", "+LLM-Norm Qwen2.5"),
+        ("EvidRobust+RuleNorm s42", "+Seq2SeqNorm"),
+        ("EvidRobust+RuleNorm s42", "AdvTrain+RuleNorm s42"),
+        ("AdvTrain+RuleNorm s42", "AdvTrain s42"),
+    ]
+    for ours_name, base_name in sig_pairs:
+        if ours_name not in preds_by_sys or base_name not in preds_by_sys:
             continue
-        for base_name in ("+LLM-Norm Qwen2.5", "+Seq2SeqNorm"):
-            if base_name not in preds_by_sys:
-                continue
+        if True:
             pair_key = f"{ours_name}__vs__{base_name}"
             pair_res: Dict[str, Any] = {}
             concat_y, concat_a, concat_b = [], [], []
