@@ -5,6 +5,7 @@
       "policy": "Raw",
       "seeds": 3,
       "trigger_pct": 0.0,
+      "s3_trigger_pct": 0.0,
       "clean_f1": "65.13 $\\pm$ 1.83",
       "nat_noisy_f1": "63.86 $\\pm$ 1.79",
       "nat_noisy_fpr": "20.64 $\\pm$ 1.44",
@@ -16,6 +17,7 @@
       "policy": "Uncond RuleNorm",
       "seeds": 3,
       "trigger_pct": 100.0,
+      "s3_trigger_pct": 100.0,
       "clean_f1": "64.72 $\\pm$ 1.82",
       "nat_noisy_f1": "63.15 $\\pm$ 1.80",
       "nat_noisy_fpr": "21.79 $\\pm$ 1.20",
@@ -27,6 +29,7 @@
       "policy": "Gated (Obf+NoDiac)",
       "seeds": 3,
       "trigger_pct": 7.7,
+      "s3_trigger_pct": 54.0,
       "clean_f1": "65.15 $\\pm$ 1.80",
       "nat_noisy_f1": "63.96 $\\pm$ 1.96",
       "nat_noisy_fpr": "20.77 $\\pm$ 1.54",
@@ -38,6 +41,7 @@
       "policy": "Gated (Obf-Only)",
       "seeds": 3,
       "trigger_pct": 4.2,
+      "s3_trigger_pct": 42.4,
       "clean_f1": "65.10 $\\pm$ 1.81",
       "nat_noisy_f1": "63.75 $\\pm$ 1.81",
       "nat_noisy_fpr": "20.80 $\\pm$ 1.55",
@@ -49,6 +53,7 @@
       "policy": "Raw",
       "seeds": 3,
       "trigger_pct": 0.0,
+      "s3_trigger_pct": 0.0,
       "clean_f1": "65.87 $\\pm$ 0.57",
       "nat_noisy_f1": "66.30 $\\pm$ 1.30",
       "nat_noisy_fpr": "16.87 $\\pm$ 2.13",
@@ -60,6 +65,7 @@
       "policy": "Uncond RuleNorm",
       "seeds": 3,
       "trigger_pct": 100.0,
+      "s3_trigger_pct": 100.0,
       "clean_f1": "65.68 $\\pm$ 0.36",
       "nat_noisy_f1": "65.63 $\\pm$ 0.63",
       "nat_noisy_fpr": "17.48 $\\pm$ 1.45",
@@ -71,6 +77,7 @@
       "policy": "Gated (Obf+NoDiac)",
       "seeds": 3,
       "trigger_pct": 7.7,
+      "s3_trigger_pct": 54.0,
       "clean_f1": "65.80 $\\pm$ 0.47",
       "nat_noisy_f1": "66.07 $\\pm$ 0.38",
       "nat_noisy_fpr": "16.56 $\\pm$ 1.69",
@@ -82,6 +89,7 @@
       "policy": "Gated (Obf-Only)",
       "seeds": 3,
       "trigger_pct": 4.2,
+      "s3_trigger_pct": 42.4,
       "clean_f1": "65.80 $\\pm$ 0.55",
       "nat_noisy_f1": "66.05 $\\pm$ 0.87",
       "nat_noisy_fpr": "16.78 $\\pm$ 1.83",
@@ -93,6 +101,7 @@
       "policy": "Raw",
       "seeds": 1,
       "trigger_pct": 0.0,
+      "s3_trigger_pct": 0.0,
       "clean_f1": "63.62",
       "nat_noisy_f1": "63.69",
       "nat_noisy_fpr": "23.25",
@@ -104,6 +113,7 @@
       "policy": "Uncond RuleNorm",
       "seeds": 1,
       "trigger_pct": 100.0,
+      "s3_trigger_pct": 100.0,
       "clean_f1": "63.27",
       "nat_noisy_f1": "62.62",
       "nat_noisy_fpr": "25.93",
@@ -115,6 +125,7 @@
       "policy": "Gated (Obf+NoDiac)",
       "seeds": 1,
       "trigger_pct": 7.7,
+      "s3_trigger_pct": 54.0,
       "clean_f1": "63.61",
       "nat_noisy_f1": "63.53",
       "nat_noisy_fpr": "24.40",
@@ -126,6 +137,7 @@
       "policy": "Gated (Obf-Only)",
       "seeds": 1,
       "trigger_pct": 4.2,
+      "s3_trigger_pct": 42.4,
       "clean_f1": "63.56",
       "nat_noisy_f1": "63.39",
       "nat_noisy_fpr": "24.02",
@@ -137,6 +149,7 @@
       "policy": "Raw",
       "seeds": 1,
       "trigger_pct": 0.0,
+      "s3_trigger_pct": 0.0,
       "clean_f1": "65.58",
       "nat_noisy_f1": "66.75",
       "nat_noisy_fpr": "16.56",
@@ -148,6 +161,7 @@
       "policy": "Uncond RuleNorm",
       "seeds": 1,
       "trigger_pct": 100.0,
+      "s3_trigger_pct": 100.0,
       "clean_f1": "65.38",
       "nat_noisy_f1": "65.35",
       "nat_noisy_fpr": "18.09",
@@ -159,6 +173,7 @@
       "policy": "Gated (Obf+NoDiac)",
       "seeds": 1,
       "trigger_pct": 7.7,
+      "s3_trigger_pct": 54.0,
       "clean_f1": "65.56",
       "nat_noisy_f1": "66.65",
       "nat_noisy_fpr": "16.56",
@@ -170,6 +185,7 @@
       "policy": "Gated (Obf-Only)",
       "seeds": 1,
       "trigger_pct": 4.2,
+      "s3_trigger_pct": 42.4,
       "clean_f1": "65.49",
       "nat_noisy_f1": "66.40",
       "nat_noisy_fpr": "16.75",
@@ -329,6 +345,36 @@
         "count": 283,
         "pct_of_total": 4.24
       }
+    }
+  },
+  "s3_trigger_by_split": {
+    "gate_obf_or_nodiac": {
+      "diacritic_drop_s3": 59.0,
+      "diacritic_swap_s3": 3.1,
+      "teencode_phonetic_s3": 27.0,
+      "obfuscation_leetspeak_s3": 93.1,
+      "compound_attack_s3": 87.9
+    },
+    "gate_obf_only": {
+      "diacritic_drop_s3": 4.3,
+      "diacritic_swap_s3": 3.1,
+      "teencode_phonetic_s3": 23.8,
+      "obfuscation_leetspeak_s3": 93.0,
+      "compound_attack_s3": 87.9
+    }
+  },
+  "gate_cpu_latency_ms_local": {
+    "Uncond RuleNorm": {
+      "clean_ms": 0.0346,
+      "s3_ms": 0.0354
+    },
+    "Gated (Obf+NoDiac)": {
+      "clean_ms": 0.0314,
+      "s3_ms": 0.0493
+    },
+    "Gated (Obf-Only)": {
+      "clean_ms": 0.0303,
+      "s3_ms": 0.0456
     }
   }
 }

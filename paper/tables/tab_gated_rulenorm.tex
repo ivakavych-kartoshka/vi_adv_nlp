@@ -1,29 +1,31 @@
-\begin{table}[t]
+\begin{table}[tbp]
 \centering
-\caption{Selective gated \rulenorm{} vs.\ raw and unconditional normalization on \vihsd{} Natural Noisy Subset ($n=1{,}359$), Standard Clean ($n=5{,}321$), Full Clean ($n=6{,}680$), and Synthetic Avg S3. Trig.\ (\%) reports clean-test activation rate.}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Selective gated \rulenorm{} vs.\ raw and unconditional normalization on \vihsd{} Natural Noisy ($n=1{,}359$), Standard Clean ($n=5{,}321$), Full Clean ($n=6{,}680$), and Synthetic Avg S3. Clean/S3 Trig.\ (\%) report activation rates on Clean test and across the five S3 splits. Unlike B2H FPR in Table~\ref{tab:natural_noisy} ($p = 2$), Nat.\ FPR here counts \emph{any} non-clean prediction ($p \neq 0$, Offensive + Hate) on clean Natural Noisy comments.}
 \label{tab:gated_rulenorm}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{llrrrrrrr}
+\begin{tabular}{llrrrrrrrr}
 \toprule
-System & Policy & Seeds & Trig.\ (\%) & Clean F1 & Nat.\ Noisy F1 & Nat.\ FPR ($\downarrow$) & Std.\ Clean F1 & Avg S3 F1 \\
+System & Policy & S & Clean Trig. & S3 Trig. & Clean F1 & Nat.\ Noisy & Nat.\ FPR ($\downarrow$) & Std.\ Clean & Avg S3 \\
 \midrule
-\multirow{4}{*}{\phobert{} \method{}} & Raw & 3 & 0.0 & 65.13 $\pm$ 1.83 & 63.86 $\pm$ 1.79 & \textbf{20.64 $\pm$ 1.44} & \textbf{65.32 $\pm$ 1.88} & 53.57 $\pm$ 0.68 \\
- & Uncond.\ \rulenorm{} & 3 & 100.0 & 64.72 $\pm$ 1.82 & 63.15 $\pm$ 1.80 & 21.79 $\pm$ 1.20 & 65.04 $\pm$ 2.00 & 55.90 $\pm$ 1.15 \\
- & Gated (Obf+NoDiac) & 3 & 7.7 & \textbf{65.15 $\pm$ 1.80} & \textbf{63.96 $\pm$ 1.96} & 20.77 $\pm$ 1.54 & \textbf{65.32 $\pm$ 1.88} & 56.19 $\pm$ 1.06 \\
- & Gated (Obf-Only) & 3 & 4.2 & 65.10 $\pm$ 1.81 & 63.75 $\pm$ 1.81 & 20.80 $\pm$ 1.55 & \textbf{65.32 $\pm$ 1.88} & \textbf{56.22 $\pm$ 1.11} \\
+\multirow{4}{*}{\phobert{} \method{}} & Raw & 3 & 0.0 & 0.0 & 65.13 $\pm$ 1.83 & 63.86 $\pm$ 1.79 & \textbf{20.64 $\pm$ 1.44} & \textbf{65.32 $\pm$ 1.88} & 53.57 $\pm$ 0.68 \\
+ & Uncond.\ \rulenorm{} & 3 & 100.0 & 100.0 & 64.72 $\pm$ 1.82 & 63.15 $\pm$ 1.80 & 21.79 $\pm$ 1.20 & 65.04 $\pm$ 2.00 & 55.90 $\pm$ 1.15 \\
+ & Gated (Obf+NoDiac) & 3 & 7.7 & 54.0 & \textbf{65.15 $\pm$ 1.80} & \textbf{63.96 $\pm$ 1.96} & 20.77 $\pm$ 1.54 & \textbf{65.32 $\pm$ 1.88} & 56.19 $\pm$ 1.06 \\
+ & Gated (Obf-Only) & 3 & 4.2 & 42.4 & 65.10 $\pm$ 1.81 & 63.75 $\pm$ 1.81 & 20.80 $\pm$ 1.55 & \textbf{65.32 $\pm$ 1.88} & \textbf{56.22 $\pm$ 1.11} \\
 \midrule
-\multirow{4}{*}{\phobert{} \advtrain{}} & Raw & 3 & 0.0 & \textbf{65.87 $\pm$ 0.57} & \textbf{66.30 $\pm$ 1.30} & 16.87 $\pm$ 2.13 & \textbf{65.54 $\pm$ 0.56} & 52.53 $\pm$ 1.01 \\
- & Uncond.\ \rulenorm{} & 3 & 100.0 & 65.68 $\pm$ 0.36 & 65.63 $\pm$ 0.63 & 17.48 $\pm$ 1.45 & 65.54 $\pm$ 0.29 & 54.36 $\pm$ 0.83 \\
- & Gated (Obf+NoDiac) & 3 & 7.7 & 65.80 $\pm$ 0.47 & 66.07 $\pm$ 0.38 & \textbf{16.56 $\pm$ 1.69} & \textbf{65.54 $\pm$ 0.56} & 54.66 $\pm$ 0.99 \\
- & Gated (Obf-Only) & 3 & 4.2 & 65.80 $\pm$ 0.55 & 66.05 $\pm$ 0.87 & 16.78 $\pm$ 1.83 & \textbf{65.54 $\pm$ 0.56} & \textbf{54.70 $\pm$ 0.92} \\
+\multirow{4}{*}{\phobert{} \advtrain{}} & Raw & 3 & 0.0 & 0.0 & \textbf{65.87 $\pm$ 0.57} & \textbf{66.30 $\pm$ 1.30} & 16.87 $\pm$ 2.13 & \textbf{65.54 $\pm$ 0.56} & 52.53 $\pm$ 1.01 \\
+ & Uncond.\ \rulenorm{} & 3 & 100.0 & 100.0 & 65.68 $\pm$ 0.36 & 65.63 $\pm$ 0.63 & 17.48 $\pm$ 1.45 & 65.54 $\pm$ 0.29 & 54.36 $\pm$ 0.83 \\
+ & Gated (Obf+NoDiac) & 3 & 7.7 & 54.0 & 65.80 $\pm$ 0.47 & 66.07 $\pm$ 0.38 & \textbf{16.56 $\pm$ 1.69} & \textbf{65.54 $\pm$ 0.56} & 54.66 $\pm$ 0.99 \\
+ & Gated (Obf-Only) & 3 & 4.2 & 42.4 & 65.80 $\pm$ 0.55 & 66.05 $\pm$ 0.87 & 16.78 $\pm$ 1.83 & \textbf{65.54 $\pm$ 0.56} & \textbf{54.70 $\pm$ 0.92} \\
 \midrule
-\multirow{3}{*}{\xlmr{} \method{}} & Raw & 1 & 0.0 & \textbf{63.62} & \textbf{63.69} & \textbf{23.25} & \textbf{63.30} & 52.18 \\
- & Uncond.\ \rulenorm{} & 1 & 100.0 & 63.27 & 62.62 & 25.93 & 63.17 & 55.44 \\
- & Gated (Obf+NoDiac) & 1 & 7.7 & 63.61 & 63.53 & 24.40 & \textbf{63.30} & \textbf{55.89} \\
+\multirow{3}{*}{\xlmr{} \method{}} & Raw & 1 & 0.0 & 0.0 & \textbf{63.62} & \textbf{63.69} & \textbf{23.25} & \textbf{63.30} & 52.18 \\
+ & Uncond.\ \rulenorm{} & 1 & 100.0 & 100.0 & 63.27 & 62.62 & 25.93 & 63.17 & 55.44 \\
+ & Gated (Obf+NoDiac) & 1 & 7.7 & 54.0 & 63.61 & 63.53 & 24.40 & \textbf{63.30} & \textbf{55.89} \\
 \midrule
-\multirow{3}{*}{\visobert{} \method{}} & Raw & 1 & 0.0 & \textbf{65.58} & \textbf{66.75} & \textbf{16.56} & 64.95 & 53.60 \\
- & Uncond.\ \rulenorm{} & 1 & 100.0 & 65.38 & 65.35 & 18.09 & \textbf{65.19} & 57.76 \\
- & Gated (Obf+NoDiac) & 1 & 7.7 & 65.56 & 66.65 & \textbf{16.56} & 64.95 & \textbf{58.37} \\
+\multirow{3}{*}{\visobert{} \method{}} & Raw & 1 & 0.0 & 0.0 & \textbf{65.58} & \textbf{66.75} & \textbf{16.56} & 64.95 & 53.60 \\
+ & Uncond.\ \rulenorm{} & 1 & 100.0 & 100.0 & 65.38 & 65.35 & 18.09 & \textbf{65.19} & 57.76 \\
+ & Gated (Obf+NoDiac) & 1 & 7.7 & 54.0 & 65.56 & 66.65 & \textbf{16.56} & 64.95 & \textbf{58.37} \\
 \bottomrule
 \end{tabular}}
 \end{table}

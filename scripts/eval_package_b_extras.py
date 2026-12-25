@@ -15,6 +15,7 @@ import random
 import re
 import statistics
 import sys
+import time
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
@@ -543,22 +544,24 @@ def run_gated_rulenorm_eval(
                 m_std = _slice_f1_and_fpr(y_true, yp_c, std_clean_idx)
 
                 s3_f1s = []
+                s3_trigs = []
                 for sk in s3_keys:
                     if sk not in raw_d or sk not in norm_d or sk not in adv_texts_by_split:
                         continue
                     pr_a = raw_d[sk]["y_pred"]
                     pn_a = norm_d[sk]["y_pred"]
                     if vname == "Raw":
-                        pa = pr_a
+                        pa, trig_a = pr_a, 0
                     elif vname == "Uncond RuleNorm":
-                        pa = pn_a
+                        pa, trig_a = pn_a, len(adv_texts_by_split[sk])
                     elif vname == "Gated (Obf+NoDiac)":
-                        pa, _ = apply_gated_predictions(adv_texts_by_split[sk], pr_a, pn_a, GATE_POLICIES["gate_obf_or_nodiac"])
+                        pa, trig_a = apply_gated_predictions(adv_texts_by_split[sk], pr_a, pn_a, GATE_POLICIES["gate_obf_or_nodiac"])
                     else:
-                        pa, _ = apply_gated_predictions(adv_texts_by_split[sk], pr_a, pn_a, GATE_POLICIES["gate_obf_only"])
+                        pa, trig_a = apply_gated_predictions(adv_texts_by_split[sk], pr_a, pn_a, GATE_POLICIES["gate_obf_only"])
                     if r_idx == 0:
                         s42_preds_s3.setdefault(vname, {})[sk] = pa
                     s3_f1s.append(compute_classification_metrics(y_true, pa)["macro_f1"] * 100.0)
+                    s3_trigs.append((trig_a / max(len(adv_texts_by_split[sk]), 1)) * 100.0)
 
                 variant_metrics[vname].append({
                     "clean_f1": m_all["macro_f1"],
@@ -567,6 +570,7 @@ def run_gated_rulenorm_eval(
                     "nat_noisy_fpr": m_noisy["benign_fpr"],
                     "avg_s3_f1": statistics.mean(s3_f1s) if s3_f1s else 0.0,
                     "trigger_pct_clean": (trig_c / len(clean_texts)) * 100.0,
+                    "trigger_pct_s3": statistics.mean(s3_trigs) if s3_trigs else 0.0,
                 })
 
         for vname, mlist in variant_metrics.items():
@@ -583,6 +587,7 @@ def run_gated_rulenorm_eval(
                 "policy": vname,
                 "seeds": len(mlist),
                 "trigger_pct": round(statistics.mean([x["trigger_pct_clean"] for x in mlist]), 1),
+                "s3_trigger_pct": round(statistics.mean([x["trigger_pct_s3"] for x in mlist]), 1),
                 "clean_f1": _fmt("clean_f1"),
                 "nat_noisy_f1": _fmt("nat_noisy_f1"),
                 "nat_noisy_fpr": _fmt("nat_noisy_fpr"),
@@ -606,11 +611,59 @@ def run_gated_rulenorm_eval(
                         "ci_95": [b_nat["ci95_low"], b_nat["ci95_high"]],
                     }
 
+    # CPU gate timing & per-attack S3 trigger breakdown
+    normalizer = ClassicalVietnameseNormalizer()
+    def _time_gate(texts: Sequence[str], trigger_cats: Optional[Tuple[str, ...]]) -> float:
+        if not texts:
+            return 0.0
+        for _ in range(1):
+            for t in texts:
+                if trigger_cats is None:
+                    normalizer.normalize(t)
+                else:
+                    cats = detect_natural_noise_categories(t)
+                    if any(c in cats for c in trigger_cats):
+                        normalizer.normalize(t)
+        t0 = time.perf_counter()
+        n_rep = 3
+        for _ in range(n_rep):
+            for t in texts:
+                if trigger_cats is None:
+                    normalizer.normalize(t)
+                else:
+                    cats = detect_natural_noise_categories(t)
+                    if any(c in cats for c in trigger_cats):
+                        normalizer.normalize(t)
+        elapsed = time.perf_counter() - t0
+        return round((elapsed / max(len(texts) * n_rep, 1)) * 1000.0, 4)
+
+    s3_all_texts = [t for sk in s3_keys if sk in adv_texts_by_split for t in adv_texts_by_split[sk]]
+    s3_trigger_by_split: Dict[str, Dict[str, float]] = {}
+    for pol_name, cats in GATE_POLICIES.items():
+        s3_trigger_by_split[pol_name] = {}
+        for sk in s3_keys:
+            if sk in adv_texts_by_split:
+                txts = adv_texts_by_split[sk]
+                trigs = sum(1 for t in txts if any(c in detect_natural_noise_categories(t) for c in cats))
+                s3_trigger_by_split[pol_name][sk] = round((trigs / max(len(txts), 1)) * 100.0, 1)
+
+    gate_latency_ms = {
+        "Uncond RuleNorm": {"clean_ms": _time_gate(clean_texts, None), "s3_ms": _time_gate(s3_all_texts, None)},
+        "Gated (Obf+NoDiac)": {"clean_ms": _time_gate(clean_texts, GATE_POLICIES["gate_obf_or_nodiac"]), "s3_ms": _time_gate(s3_all_texts, GATE_POLICIES["gate_obf_or_nodiac"])},
+        "Gated (Obf-Only)": {"clean_ms": _time_gate(clean_texts, GATE_POLICIES["gate_obf_only"]), "s3_ms": _time_gate(s3_all_texts, GATE_POLICIES["gate_obf_only"])},
+    }
+
     out_dir.mkdir(parents=True, exist_ok=True)
-    payload = {"rows": summary_rows, "significance_s42": significance, "stats": filt["stats"]}
+    payload = {
+        "rows": summary_rows,
+        "significance_s42": significance,
+        "stats": filt["stats"],
+        "s3_trigger_by_split": s3_trigger_by_split,
+        "gate_cpu_latency_ms_local": gate_latency_ms,
+    }
     (out_dir / "gated_rulenorm_eval.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    cols = ["system", "policy", "seeds", "trigger_pct", "clean_f1", "nat_noisy_f1", "nat_noisy_fpr", "std_clean_f1", "avg_s3_f1"]
+    cols = ["system", "policy", "seeds", "trigger_pct", "s3_trigger_pct", "clean_f1", "nat_noisy_f1", "nat_noisy_fpr", "std_clean_f1", "avg_s3_f1"]
     with open(out_dir / "table_gated_rulenorm.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols)
         w.writeheader()
@@ -619,11 +672,11 @@ def run_gated_rulenorm_eval(
 
     with open(out_dir / "table_gated_rulenorm.tex", "w", encoding="utf-8") as f:
         f.write("\\begin{table*}[t]\n\\centering\n\\small\n")
-        f.write("\\begin{tabular}{llrrrrrrr}\n\\toprule\n")
-        f.write("System & Norm. Policy & Seeds & Trig. (\\%) & Clean & Nat. Noisy & Nat. FPR & Std. Clean & Avg S3 \\\\\n\\midrule\n")
+        f.write("\\begin{tabular}{llrrrrrrrr}\n\\toprule\n")
+        f.write("System & Norm. Policy & Seeds & Clean Trig. & S3 Trig. & Clean & Nat. Noisy & Nat. FPR & Std. Clean & Avg S3 \\\\\n\\midrule\n")
         for r in summary_rows:
             f.write(
-                f"{r['system']} & {r['policy']} & {r['seeds']} & {r['trigger_pct']:.1f} & "
+                f"{r['system']} & {r['policy']} & {r['seeds']} & {r['trigger_pct']:.1f} & {r['s3_trigger_pct']:.1f} & "
                 f"{r['clean_f1']} & {r['nat_noisy_f1']} & {r['nat_noisy_fpr']} & "
                 f"{r['std_clean_f1']} & {r['avg_s3_f1']} \\\\\n"
             )

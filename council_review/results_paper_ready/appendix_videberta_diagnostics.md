@@ -36,7 +36,7 @@ Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
 <stdin>:24: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
 Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
-[transformers] Could not extract SentencePiece model from /home/ubuntu/.cache/huggingface/hub/models--uitnlp--visobert/snapshots/80164d176be1df83c1c6ded102ae222efa10d6fb/sentencepiece.bpe.model using sentencepiece library due to 
+[transformers] Could not extract SentencePiece model from <USER_HOME>/.cache/huggingface/hub/models--uitnlp--visobert/snapshots/80164d176be1df83c1c6ded102ae222efa10d6fb/sentencepiece.bpe.model using sentencepiece library due to 
 SentencePieceExtractor requires the protobuf library but it was not found in your environment. Check out the instructions on the
 installation page of its repo: https://github.com/protocolbuffers/protobuf/tree/master/python#installation and follow the ones
 that match your environment. Please note that you may need to restart your runtime after installation.

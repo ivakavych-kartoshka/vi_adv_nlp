@@ -6,9 +6,7 @@ exec > >(tee -a logs/ec2_package_b.log) 2>&1
 
 export PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True"
 export TOKENIZERS_PARALLELISM=false
-if [ -d "$HOME/thuan_workspace/hf_cache" ]; then
-  export HF_HOME="$HOME/thuan_workspace/hf_cache"
-fi
+export HF_HOME="${HF_HOME:-$HOME/.cache/huggingface}"
 if [ -f "$HOME/.hf_token" ]; then
   export HF_TOKEN="$(cat "$HOME/.hf_token")"
 fi

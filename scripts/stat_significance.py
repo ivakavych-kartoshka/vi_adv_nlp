@@ -71,6 +71,49 @@ def paired_bootstrap_f1(
     }
 
 
+def paired_bootstrap_cluster_f1(
+    y_true: List[int],
+    preds_a_by_split: List[List[int]],
+    preds_b_by_split: List[List[int]],
+    n_resamples: int = 10000,
+    seed: int = 42,
+) -> Dict[str, float]:
+    """Cluster-level paired bootstrap resampling utterance IDs jointly across multiple attack splits."""
+    yt_1d = np.asarray(y_true, dtype=np.int64)
+    n = len(yt_1d)
+    k = len(preds_a_by_split)
+    assert k > 0 and k == len(preds_b_by_split)
+    yt_mat = np.broadcast_to(yt_1d, (k, n))
+    pa_mat = np.asarray(preds_a_by_split, dtype=np.int64)
+    pb_mat = np.asarray(preds_b_by_split, dtype=np.int64)
+
+    obs_a = fast_macro_f1(yt_mat.ravel(), pa_mat.ravel())
+    obs_b = fast_macro_f1(yt_mat.ravel(), pb_mat.ravel())
+    obs_diff = obs_b - obs_a
+
+    rng = np.random.default_rng(seed)
+    diffs = np.empty(n_resamples, dtype=np.float64)
+    for i in range(n_resamples):
+        idx = rng.integers(0, n, size=n)
+        diffs[i] = (
+            fast_macro_f1(yt_mat[:, idx].ravel(), pb_mat[:, idx].ravel())
+            - fast_macro_f1(yt_mat[:, idx].ravel(), pa_mat[:, idx].ravel())
+        )
+
+    ci_low, ci_high = np.percentile(diffs, [2.5, 97.5])
+    centered = diffs - diffs.mean()
+    p_val = float(np.mean(np.abs(centered) >= abs(obs_diff)))
+
+    return {
+        "f1_model_a": round(obs_a * 100, 2),
+        "f1_model_b": round(obs_b * 100, 2),
+        "diff_b_minus_a": round(obs_diff * 100, 2),
+        "ci95_low": round(float(ci_low) * 100, 2),
+        "ci95_high": round(float(ci_high) * 100, 2),
+        "bootstrap_p": round(p_val, 5),
+    }
+
+
 def mcnemar_test(y_true: List[int], pred_a: List[int], pred_b: List[int]) -> Dict[str, float]:
     n01 = sum(1 for y, a, b in zip(y_true, pred_a, pred_b) if a != y and b == y)  # B right, A wrong
     n10 = sum(1 for y, a, b in zip(y_true, pred_a, pred_b) if a == y and b != y)  # A right, B wrong

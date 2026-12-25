@@ -17,7 +17,7 @@ from typing import Any, Dict, List, Optional, Tuple
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from scripts.stat_significance import paired_bootstrap_f1
+from scripts.stat_significance import paired_bootstrap_cluster_f1, paired_bootstrap_f1
 from src.baselines.text_normalizer import ClassicalVietnameseNormalizer
 from src.data.dataset import load_jsonl
 from src.eval.metrics import compute_classification_metrics
@@ -143,11 +143,16 @@ def run_matched500_eval(
     bootstrap_resamples: int = 10000,
     seed: int = 42,
     out_dir: Optional[Path] = None,
+    rulenorm_cpu_ms_override: Optional[float] = None,
 ) -> Dict[str, Any]:
     clean_records = load_jsonl(clean_test_path)[:n_samples]
     assert len(clean_records) == n_samples, f"Expected {n_samples} clean records, got {len(clean_records)}"
     y_true_ref = [int(r["label"]) for r in clean_records]
-    rulenorm_cpu_ms = _measure_rulenorm_cpu_ms([r["text"] for r in clean_records])
+    rulenorm_cpu_ms = (
+        float(rulenorm_cpu_ms_override)
+        if rulenorm_cpu_ms_override is not None
+        else _measure_rulenorm_cpu_ms([r["text"] for r in clean_records])
+    )
 
     std_eval_path = runs_dir / "phobert_standard_s42" / "eval_results.json"
     std_cls_ms: Optional[float] = None
@@ -345,6 +350,7 @@ def run_matched500_eval(
             pair_key = f"{ours_name}__vs__{base_name}"
             pair_res: Dict[str, Any] = {}
             concat_y, concat_a, concat_b = [], [], []
+            split_a_list, split_b_list = [], []
             for _, split_key in S3_SPLITS:
                 if split_key in preds_by_sys[ours_name] and split_key in preds_by_sys[base_name]:
                     pa = preds_by_sys[base_name][split_key]
@@ -360,16 +366,30 @@ def run_matched500_eval(
                     concat_y.extend(y_true_ref)
                     concat_a.extend(pa)
                     concat_b.extend(pb)
-            if concat_y:
-                boot_all = paired_bootstrap_f1(
-                    concat_y, concat_a, concat_b, n_resamples=bootstrap_resamples, seed=seed
+                    split_a_list.append(pa)
+                    split_b_list.append(pb)
+            if split_a_list:
+                boot_cluster = paired_bootstrap_cluster_f1(
+                    y_true_ref, split_a_list, split_b_list, n_resamples=bootstrap_resamples, seed=seed
                 )
                 pair_res["pooled_s3"] = {
-                    "delta": boot_all["diff_b_minus_a"],
-                    "p_value": boot_all["bootstrap_p"],
-                    "ci_95": [boot_all["ci95_low"], boot_all["ci95_high"]],
-                    "f1_baseline": boot_all["f1_model_a"],
-                    "f1_ours": boot_all["f1_model_b"],
+                    "delta": boot_cluster["diff_b_minus_a"],
+                    "p_value": boot_cluster["bootstrap_p"],
+                    "ci_95": [boot_cluster["ci95_low"], boot_cluster["ci95_high"]],
+                    "f1_baseline": boot_cluster["f1_model_a"],
+                    "f1_ours": boot_cluster["f1_model_b"],
+                    "resampling": "utterance_cluster",
+                }
+                boot_iid = paired_bootstrap_f1(
+                    concat_y, concat_a, concat_b, n_resamples=bootstrap_resamples, seed=seed
+                )
+                pair_res["pooled_s3_iid"] = {
+                    "delta": boot_iid["diff_b_minus_a"],
+                    "p_value": boot_iid["bootstrap_p"],
+                    "ci_95": [boot_iid["ci95_low"], boot_iid["ci95_high"]],
+                    "f1_baseline": boot_iid["f1_model_a"],
+                    "f1_ours": boot_iid["f1_model_b"],
+                    "resampling": "iid_2500",
                 }
             significance[pair_key] = pair_res
 
@@ -462,6 +482,7 @@ def main() -> None:
     parser.add_argument("--bootstrap_resamples", type=int, default=10000)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--out_dir", type=str, default="results_paper_ready")
+    parser.add_argument("--rulenorm_cpu_ms_override", type=float, default=None)
     args = parser.parse_args()
 
     res = run_matched500_eval(
@@ -473,6 +494,7 @@ def main() -> None:
         bootstrap_resamples=args.bootstrap_resamples,
         seed=args.seed,
         out_dir=Path(args.out_dir),
+        rulenorm_cpu_ms_override=args.rulenorm_cpu_ms_override,
     )
     print(f"Matched-{args.n_samples} evaluation complete: {len(res['rows'])} systems -> {args.out_dir}")
 

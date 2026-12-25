@@ -7,11 +7,11 @@ During cross-backbone evaluation, \code{Fsoft-AIC/videberta-base}~\cite{tran2023
 \input{tables/tab_appendix_diagnostics}
 
 \subsection{Seed-2026 Early-Epoch Selection Audit}
-Table~\ref{tab:app_seed2026} summarizes epoch selection across the three \phobert{} \method{} seeds on \vihsd{}, explaining the elevated Clean F1 standard deviation reported in Table~\ref{tab:rq1_multiseed}: Seed~2026 maximized the composite dev score at Epoch~1 ($66.57\%$ Dev Clean) despite reaching $69.13\%$ at Epoch~5. Re-running Seed~2026 with \code{--min_checkpoint_epoch 2} (\code{minep2}) selects Epoch~5 ($68.62\%$ Dev Clean), lifting Test Clean from $63.01\%$ to $65.48\%$ and cutting 3-seed Clean F1 std from $\pm 1.83$ to $\pm 0.41$ ($65.95 \pm 0.41\%$ raw; $65.51 \pm 0.45\%$ and $56.22 \pm 0.61\%$ Avg S3 with \rulenorm{}).
+Table~\ref{tab:app_seed2026} summarizes epoch selection across the three \phobert{} \method{} seeds on \vihsd{}, explaining the elevated Clean F1 standard deviation reported in Table~\ref{tab:rq1_multiseed}: Seed~2026 maximized the composite dev score at Epoch~1 ($66.57\%$ Dev Clean) despite reaching $69.13\%$ at Epoch~5. Re-running Seed~2026 with \code{--min_checkpoint_epoch 2} (\code{minep2}) selects Epoch~5 ($68.62\%$ Dev Clean), lifting Test Clean from $63.01\%$ to $65.48\%$ and cutting 3-seed Clean F1 std from $\pm 1.83$ to $\pm 0.41$ ($65.95 \pm 0.41\%$ raw; $65.51 \pm 0.45\%$ and $56.22 \pm 0.61\%$ Avg S3 with \rulenorm{}) while slightly trading off Seed-2026 Compound S3 ($48.61\% \to 46.33\%$ raw; $52.15\% \to 51.86\%$ with \rulenorm{}).
 
 \subsection{Baseline Execution and Latency Measurement Conditions}
 \label{app:latency_conditions}
-All runtime and latency measurements in Table~\ref{tab:rq1_multiseed} and Table~\ref{tab:rq4_matched500} were executed on a single NVIDIA A10G GPU (24\,GB VRAM, AWS \code{g5.xlarge}, PyTorch~2.16.0, HuggingFace \code{transformers}~5.27.1; without vLLM or TensorRT). Exact execution settings per system are:
+All runtime and latency measurements in Table~\ref{tab:rq1_multiseed} and Table~\ref{tab:rq4_matched500} were executed on a single NVIDIA A10G GPU (24\,GB VRAM, AWS \code{g5.xlarge}, PyTorch~2.16.0, HuggingFace \code{transformers}~5.27.1, \code{datasets}~5.2.0 from the locked EC2 environment freeze; without vLLM or TensorRT). Exact execution settings per system are:
 \begin{itemize}
     \item \textbf{Encoder Classifiers and +\rulenorm{} (\code{scripts/eval.py}):} While training used \texttt{bf16} mixed precision (except \texttt{fp32} for \videberta{}), checkpoint evaluation and latency benchmarking run in \texttt{fp32} with \texttt{batch\_size = 64} (\texttt{16} for \videberta{}). Latency is timed via \code{torch.cuda.synchronize()} over the first 4 batches (256 samples; 2 warmup + 5 timed passes), with end-to-end latency combining CPU \rulenorm{} preprocessing (5 timed passes), word-to-subword tokenization, and the GPU forward pass.
     \item \textbf{+\seqnorm{} (\code{bmd1905/vietnamese-correction-v2}):} Executed via \code{scripts/run_seq2seq_normalizer.py} (\code{AutoModelForSeq2SeqLM}) in \texttt{fp16} with \texttt{batch\_size = 32}, greedy decoding (\texttt{num\_beams = 1}), \texttt{max\_length = 256}, and \texttt{max\_new\_tokens = 256}, timed with \code{torch.cuda.synchronize()} across full \vihsd{} splits ($n = 6{,}680$) plus downstream \phobert{} classification (\texttt{batch\_size = 64}).
@@ -62,7 +62,7 @@ Dataset & Backbone & Method & Clean Comp.\ ($\uparrow$) & Clean Suff.\ ($\downar
 
 \subsection{Qualitative Token-Level Rationale Examples}
 \label{app:qualitative}
-Table~\ref{tab:app_qualitative} presents representative \vihsd{} test comments comparing \method{}'s intrinsic rationale mask against Standard's post-hoc $\text{Gradient}\times\text{Input}$ attributions (seed~42) under Clean, \code{obfuscation_leetspeak_s3}, and \code{compound_attack_s3}. Explicit profanity is lightly masked.
+Table~\ref{tab:app_qualitative} presents representative \vihsd{} test comments comparing \method{}'s intrinsic rationale mask against Standard's post-hoc $\text{Gradient}\times\text{Input}$ attributions (seed~42) under Clean, \code{obfuscation_leetspeak_s3}, and \code{compound_attack_s3}. Consistent with Sec.~\ref{sec:results}, \method{} exhibits $L_1$-induced mask compression ($0.002$--$0.046$) due to pooling scale invariance and occasionally assigns leading mass to function words (\emph{con}, \emph{cái}, \emph{cho}). Explicit profanity is lightly masked.
 
 \begin{table}[htbp]
 \centering

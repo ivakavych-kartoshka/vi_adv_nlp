@@ -1,14 +1,14 @@
-\begin{table}[t]
+\begin{table}[tbp]
 \centering
 \caption{Multi-seed \vihsd{} robustness, benign safety, and end-to-end latency ($n=6{,}680$; Mean $\pm$ Std across seeds $42, 123, 2026$ where Seeds $= 3$). Best three-seed values are in \textbf{bold}.}
 \label{tab:rq1_multiseed}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lrrrrrrrr}
+\begin{tabular}{lrrrrrrr}
 \toprule
 Method & Seeds & Clean F1 & Avg S3 F1 & Comp.\ S3 F1 & $\deltaf$ ($\downarrow$) & \bfpr{} ($\downarrow$) & Lat.\ (ms) \\
 \midrule
 PhoBERT Standard & 3 & \textbf{66.32 $\pm$ 0.53} & 50.04 $\pm$ 1.15 & 44.24 $\pm$ 1.94 & 16.28 $\pm$ 0.61 & 26.33 $\pm$ 3.00 & 0.77 \\
-PhoBERT +\rulenorm{} (s42) & 1 & 66.18 & 52.44 & 47.60 & 13.73 & 24.19 & 0.75 \\
+PhoBERT +\rulenorm{} (s42) & 1 & 66.18 & 52.44 & 47.60 & 13.73 & 24.19 & 0.77 \\
 PhoBERT +\seqnorm{} (s42) & 1 & 66.61 & 49.95 & 46.12 & 16.66 & 19.17 & 38.59 \\
 PhoBERT WordSeg Std.\ (s42) & 1 & 66.85 & 49.73 & 43.66 & 17.12 & 23.52 & 0.70 \\
 \midrule

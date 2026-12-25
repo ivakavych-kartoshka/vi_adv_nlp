@@ -1,6 +1,6 @@
-\begin{table}[t]
+\begin{table}[tbp]
 \centering
-\caption{Matched-500 RQ4 robustness and unified End-to-End S3 Latency comparison on \vihsd{} (first $n=500$ test samples). S3 Lat.\ reports mean per-sample latency across the five S3 splits (normalizer/LLM generation plus classifier pass); Slowdown is measured relative to single-pass \phobert{} ($0.77$\,ms). $^\dagger$ Legacy LLM logs lack sample-level prediction arrays (\code{predictions_verified: false}); paired bootstrap tests are restricted to verified systems.}
+\caption{Matched-500 RQ4 robustness and unified End-to-End S3 Latency comparison on \vihsd{} (first $n=500$ test samples). S3 Lat.\ reports mean per-sample latency across the five S3 splits (normalizer/LLM generation plus classifier pass); Slowdown (vs.\ Std.) is measured uniformly relative to single-pass \phobert{} ($0.77$\,ms). $^\dagger$ Legacy LLM logs lack sample-level prediction arrays (\code{predictions_verified: false}); paired bootstrap tests are restricted to verified systems.}
 \label{tab:rq4_matched500}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lrrrrrrrrr}
