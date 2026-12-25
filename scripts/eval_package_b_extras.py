@@ -304,6 +304,8 @@ def run_outspec_benchmark(
                 pres[skey] = {"delta": b["diff_b_minus_a"], "p_value": b["bootstrap_p"], "ci_95": [b["ci95_low"], b["ci95_high"]]}
                 split_a_list.append(pa)
                 split_b_list.append(pb)
+            # Cluster-level paired bootstrap over utterance IDs for pooled_outspec.
+            # Note: results_paper_ready/outspec_obfuscation.json holds the EC2 4x6680 sample-level bootstrap snapshot (see Sec. 4.3).
             ball = paired_bootstrap_cluster_f1(y_true_ref, split_a_list, split_b_list, n_resamples=bootstrap_resamples, seed=seed)
             pres["pooled_outspec"] = {
                 "delta": ball["diff_b_minus_a"],

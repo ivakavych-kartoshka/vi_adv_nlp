@@ -312,11 +312,10 @@ def run_matched500_eval(
 
         if sp["lat_kind"] in ("llm_classify", "seq2seq_norm", "llm_norm"):
             try:
-                src_posix = ej.relative_to(runs_dir.parent.parent).as_posix()
+                src_posix = ej.resolve().relative_to(runs_dir.resolve().parent.parent).as_posix()
             except ValueError:
-                src_posix = ej.as_posix()
-            if src_posix.startswith("council_review/"):
-                src_posix = src_posix[len("council_review/") :]
+                parts = ej.as_posix().split("/")
+                src_posix = "/".join(parts[parts.index("runs") :]) if "runs" in parts else ej.as_posix()
             latency_reconciliation.append(
                 {
                     "system": sp["name"],
