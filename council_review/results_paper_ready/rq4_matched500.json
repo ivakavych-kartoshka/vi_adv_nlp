@@ -5,35 +5,35 @@
   "latency_reconciliation": [
     {
       "system": "+Seq2SeqNorm",
-      "source_file": "council_review\\runs\\vihsd\\phobert_standard_s42\\eval_results_seq2seq_norm.json",
+      "source_file": "runs/vihsd/phobert_standard_s42/eval_results_seq2seq_norm.json",
       "clean_latency_ms": 0.77,
       "avg_s3_end_to_end_latency_ms": 38.595,
       "formula": "mean_{m in S3}(norm_ms[m]) + classifier_ms"
     },
     {
       "system": "+LLM-Norm Qwen2.5",
-      "source_file": "council_review\\runs\\vihsd\\phobert_standard_s42\\eval_results_llm_norm.json",
+      "source_file": "runs/vihsd/phobert_standard_s42/eval_results_llm_norm.json",
       "clean_latency_ms": 0.77,
       "avg_s3_end_to_end_latency_ms": 340.949,
       "formula": "mean_{m in S3}(norm_ms[m]) + classifier_ms"
     },
     {
       "system": "Qwen2.5-7B Zero-Shot",
-      "source_file": "council_review\\runs\\vihsd\\llm_qwen25_7b_zeroshot.json",
+      "source_file": "runs/vihsd/llm_qwen25_7b_zeroshot.json",
       "clean_latency_ms": 232.605,
       "avg_s3_end_to_end_latency_ms": 321.292,
       "formula": "mean_{m in S3}(adversarial[m].ms_per_sample)"
     },
     {
       "system": "Qwen2.5-7B Few-Shot",
-      "source_file": "council_review\\runs\\vihsd\\llm_qwen25_7b_fewshot.json",
+      "source_file": "runs/vihsd/llm_qwen25_7b_fewshot.json",
       "clean_latency_ms": 251.8,
       "avg_s3_end_to_end_latency_ms": 333.804,
       "formula": "mean_{m in S3}(adversarial[m].ms_per_sample)"
     },
     {
       "system": "Llama-3-8B Few-Shot",
-      "source_file": "council_review\\runs\\vihsd\\llm_llama3_8b_fewshot.json",
+      "source_file": "runs/vihsd/llm_llama3_8b_fewshot.json",
       "clean_latency_ms": 313.919,
       "avg_s3_end_to_end_latency_ms": 493.968,
       "formula": "mean_{m in S3}(adversarial[m].ms_per_sample)"

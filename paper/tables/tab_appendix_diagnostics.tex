@@ -25,11 +25,12 @@ Dataset & Method & Train Loss (Ep 1 $\to$ 5) & Clean F1 & Per-Class F1 (C0 / C1 
 Seed / Setting & Selected Ep & Dev Clean F1 & Dev Adv F1 & Best Dev Clean Ep (F1) & Test Clean F1 & Test Avg S3 F1 & Test Comp.\ S3 F1 \\
 \midrule
 42 & 4 & 69.65 & 57.42 & 5 (70.18) & 66.22 & 54.24 & 48.00 \\
-123 & 5 & 68.98 & 54.02 & 5 (68.98) & 66.15 & 53.60 & 47.55 \\
+123 & 5 & 68.98 & 54.02 & 5 (68.98) & 66.15 & 53.60 & 46.68 \\
 2026 (default) & 1 & 66.57 & 57.14 & 5 (69.13) & 63.01 & 52.88 & 48.61 \\
 2026 (\code{minep2}, Raw) & 5 & 68.62 & 54.71 & 5 (68.62) & 65.48 & 53.25 & 46.33 \\
 2026 (\code{minep2}, +\rulenorm{}) & 5 & 68.62 & 54.71 & 5 (68.62) & 64.99 & 55.58 & 51.86 \\
 \midrule
+3-seed Mean (default, Raw) & -- & -- & -- & -- & 65.13 $\pm$ 1.83 & 53.57 $\pm$ 0.68 & 47.77 $\pm$ 0.99 \\
 3-seed Mean (w/ \code{minep2}, Raw) & -- & -- & -- & -- & 65.95 $\pm$ 0.41 & 53.70 $\pm$ 0.50 & 47.00 $\pm$ 0.88 \\
 3-seed Mean (w/ \code{minep2}, +\rulenorm{}) & -- & -- & -- & -- & 65.51 $\pm$ 0.45 & 56.22 $\pm$ 0.61 & 52.67 $\pm$ 0.71 \\
 \bottomrule

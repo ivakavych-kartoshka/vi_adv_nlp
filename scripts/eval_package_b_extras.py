@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT))
 
 from scripts.eval import _predict_with_word_scores, evaluate_faithfulness
 from scripts.eval_natural_noisy_subset import detect_natural_noise_categories, filter_natural_noisy_records
-from scripts.stat_significance import paired_bootstrap_f1
+from scripts.stat_significance import paired_bootstrap_cluster_f1, paired_bootstrap_f1
 from src.baselines.text_normalizer import ClassicalVietnameseNormalizer
 from src.data.dataset import ViAdvCollator, ViAdvDataset, load_jsonl
 from src.eval.metrics import (
@@ -296,15 +296,21 @@ def run_outspec_benchmark(
                 continue
             pkey = f"{ours}__vs__{base}"
             pres: Dict[str, Any] = {}
-            cy, ca, cb = [], [], []
+            split_a_list, split_b_list = [], []
             for _, skey in OUTSPEC_SPLITS:
-                b = paired_bootstrap_f1(y_true_ref, preds_map[base][skey], preds_map[ours][skey], n_resamples=bootstrap_resamples, seed=seed)
+                pa = preds_map[base][skey]
+                pb = preds_map[ours][skey]
+                b = paired_bootstrap_f1(y_true_ref, pa, pb, n_resamples=bootstrap_resamples, seed=seed)
                 pres[skey] = {"delta": b["diff_b_minus_a"], "p_value": b["bootstrap_p"], "ci_95": [b["ci95_low"], b["ci95_high"]]}
-                cy.extend(y_true_ref)
-                ca.extend(preds_map[base][skey])
-                cb.extend(preds_map[ours][skey])
-            ball = paired_bootstrap_f1(cy, ca, cb, n_resamples=bootstrap_resamples, seed=seed)
-            pres["pooled_outspec"] = {"delta": ball["diff_b_minus_a"], "p_value": ball["bootstrap_p"], "ci_95": [ball["ci95_low"], ball["ci95_high"]]}
+                split_a_list.append(pa)
+                split_b_list.append(pb)
+            ball = paired_bootstrap_cluster_f1(y_true_ref, split_a_list, split_b_list, n_resamples=bootstrap_resamples, seed=seed)
+            pres["pooled_outspec"] = {
+                "delta": ball["diff_b_minus_a"],
+                "p_value": ball["bootstrap_p"],
+                "ci_95": [ball["ci95_low"], ball["ci95_high"]],
+                "resampling": "utterance_cluster",
+            }
             significance[pkey] = pres
 
     out_dir.mkdir(parents=True, exist_ok=True)

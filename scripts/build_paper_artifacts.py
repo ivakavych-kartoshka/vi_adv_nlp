@@ -297,6 +297,11 @@ def _resolve_eval_latency_ms(
         return norm_ms + float(cls_ms)
 
     lat = eval_data.get("latency", {})
+    if eval_file == "eval_results_norm.json" and "end_to_end_ms_per_sample" not in lat:
+        base_ms = lat.get("ms_per_sample")
+        if base_ms is None or float(base_ms) <= 0.0:
+            return None
+        return float(base_ms) + float(lat.get("norm_ms_per_sample", 0.0235))
     val = lat.get("end_to_end_ms_per_sample", lat.get("ms_per_sample"))
     if val is None or float(val) <= 0.0:
         return None

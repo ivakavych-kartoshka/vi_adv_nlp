@@ -311,10 +311,16 @@ def run_matched500_eval(
             preds_by_sys[sp["name"]] = sys_preds
 
         if sp["lat_kind"] in ("llm_classify", "seq2seq_norm", "llm_norm"):
+            try:
+                src_posix = ej.relative_to(runs_dir.parent.parent).as_posix()
+            except ValueError:
+                src_posix = ej.as_posix()
+            if src_posix.startswith("council_review/"):
+                src_posix = src_posix[len("council_review/") :]
             latency_reconciliation.append(
                 {
                     "system": sp["name"],
-                    "source_file": str(ej),
+                    "source_file": src_posix,
                     "clean_latency_ms": round(clean_lat_ms, 3) if clean_lat_ms is not None else None,
                     "avg_s3_end_to_end_latency_ms": round(s3_lat_ms, 3) if s3_lat_ms is not None else None,
                     "formula": (
