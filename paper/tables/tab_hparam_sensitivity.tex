@@ -1,0 +1,27 @@
+\begin{table}[tbp]
+\centering
+\footnotesize
+\caption{One-at-a-time (OAT) hyperparameter sensitivity analysis of \method{} loss weights ($\alpha$, $\beta$, $\gamma$) on \vihsd{} (\phobert{}, seed~42). Selection is guided by the composite development score $\text{Dev Sel.}=\tfrac{1}{2}(\text{Dev Clean}+\text{Dev Adv Comp.-S2})$; test robustness and ERASER sufficiency ($n=300$) verify stability. Default configuration ($\alpha=0.5, \beta=0.3, \gamma=0.05$) is marked with $^\star$. Best values per sweep are in \textbf{bold}.}
+\label{tab:hparam_sensitivity}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+Param. & Value & Dev Clean & Dev Adv & Dev Sel. & Test Clean & Avg S3 & Comp.\ S3 & +RN S3 & Benign FPR ($\downarrow$) & Adv Suff.\ ($\downarrow$) \\
+\midrule
+\multirow{4}{*}{$\alpha$ ($\beta{=}0.3, \gamma{=}0.05$)} & 0.0 & 70.28 & 55.73 & 63.01 & 66.41 & 52.84 & 46.09 & 55.10 & 26.37 & 0.1296 \\
+ & 0.3 & 69.50 & 56.51 & 63.00 & 65.85 & 53.78 & 47.03 & 56.31 & 24.60 & 0.1167 \\
+ & 0.5$^\star$ & 69.65 & 57.42 & \textbf{63.53} & 66.22 & 54.24 & 48.00 & 56.80 & 23.11 & \textbf{0.0867} \\
+ & 0.7 & 69.44 & 57.12 & 63.28 & 66.42 & \textbf{54.38} & 47.90 & 57.13 & 22.61 & 0.0916 \\
+\midrule
+\multirow{4}{*}{$\beta$ ($\alpha{=}0.5, \gamma{=}0.05$)} & 0.0 & 69.02 & 56.97 & 63.00 & 65.79 & 54.12 & 47.60 & 56.59 & 23.22 & 0.0975 \\
+ & 0.1 & 69.14 & 57.29 & 63.21 & 65.99 & 54.02 & 47.75 & 56.62 & 23.32 & 0.0951 \\
+ & 0.3$^\star$ & 69.65 & 57.42 & \textbf{63.53} & 66.22 & \textbf{54.24} & 48.00 & 56.80 & 23.11 & \textbf{0.0867} \\
+ & 0.5 & 69.07 & 57.28 & 63.18 & 66.14 & 54.20 & 47.94 & 56.63 & 23.33 & 0.1072 \\
+\midrule
+\multirow{4}{*}{$\gamma$ ($\alpha{=}0.5, \beta{=}0.3$)} & 0.00 & 69.86 & 57.43 & 63.65 & 66.40 & 54.67 & 48.18 & 56.97 & 22.88 & 0.2087 \\
+ & 0.01 & 69.35 & 58.34 & 63.84 & 66.05 & \textbf{54.78} & 48.52 & 57.32 & 22.04 & 0.1174 \\
+ & 0.05$^\star$ & 69.65 & 57.42 & 63.53 & 66.22 & 54.24 & 48.00 & 56.80 & 23.11 & \textbf{0.0867} \\
+ & 0.10 & 70.24 & 57.54 & \textbf{63.89} & 66.08 & 54.42 & 48.19 & 56.93 & 22.64 & 0.0879 \\
+\bottomrule
+\end{tabular}}
+\end{table}

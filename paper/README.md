@@ -26,7 +26,8 @@ vi_adv_nlp_springer_lnns/
 │   ├── tab_rq1_rq2_multiseed.tex     # Table 1: Multi-seed ViHSD robustness & latency
 │   ├── tab_rq2_cross_dataset.tex     # Table 2: Cross-dataset & cross-backbone generalization
 │   ├── tab_rq2_unseen_holdout.tex    # Table 3: Unseen transformation strict holdout audit
-│   ├── tab_rq3_ablation.tex          # Table 4: RQ3 ablation & ERASER faithfulness
+│   ├── tab_rq3_ablation.tex
+│   ├── tab_hparam_sensitivity.tex      # Table 6: OAT hyperparameter sensitivity (alpha, beta, gamma)          # Table 4: RQ3 ablation & ERASER faithfulness
 │   ├── tab_rq4_matched500.tex        # Table 5: Matched-500 RQ4 robustness & E2E S3 latency
 │   ├── tab_natural_noisy.tex         # Table 6: Multi-seed & 3-subgroup Natural Noisy breakdown
 │   └── tab_appendix_diagnostics.tex  # Table 7-8 (Appendix): ViDeBERTa diagnostics & Seed-2026 audit
@@ -35,7 +36,8 @@ vi_adv_nlp_springer_lnns/
 │   ├── fig2_severity_degradation.pdf # 3-seed PhoBERT Macro-F1 across Clean -> S1 -> S2 -> S3
 │   ├── fig3_cross_backbone.pdf       # Cross-dataset & cross-backbone Avg S3 / Compound S3 bars
 │   ├── fig4_pareto_latency.pdf       # Matched-500 Robustness vs. E2E Latency Pareto frontier
-│   └── fig5_natural_noisy.pdf        # Natural Noisy 3-subgroup breakdown across 3 backbones
+│   ├── fig5_natural_noisy.pdf
+│   └── fig_hparam_sensitivity.pdf      # 3-panel OAT hyperparameter sensitivity plot        # Natural Noisy 3-subgroup breakdown across 3 backbones
 └── bib/
     └── references.bib                # BibTeX references formatted for `splncs04`
 ```
