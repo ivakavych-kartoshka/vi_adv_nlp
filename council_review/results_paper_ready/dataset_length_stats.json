@@ -1,0 +1,32 @@
+{
+  "backbone": "vinai/phobert-base-v2",
+  "datasets": {
+    "vihsd": {
+      "num_samples": 33398,
+      "mean": 16.92,
+      "median": 12.0,
+      "p95": 42.0,
+      "p99": 76.0,
+      "max": 9986,
+      "pct_le_256": 99.97
+    },
+    "victsd": {
+      "num_samples": 10000,
+      "mean": 37.62,
+      "median": 26.0,
+      "p95": 103.0,
+      "p99": 203.0,
+      "max": 699,
+      "pct_le_256": 99.4
+    },
+    "uit_vsfc": {
+      "num_samples": 16175,
+      "mean": 16.52,
+      "median": 14.0,
+      "p95": 36.0,
+      "p99": 55.0,
+      "max": 164,
+      "pct_le_256": 100.0
+    }
+  }
+}

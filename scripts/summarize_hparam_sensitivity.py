@@ -227,8 +227,13 @@ def _plot_sensitivity(rows: List[Dict[str, Any]], out_pdf: Path) -> None:
 
         l1, = ax.plot(xs, dev_sel, marker="o", linewidth=1.6, color="#1D4ED8", label="Dev Selection Score (%)")
         l2, = ax.plot(xs, test_s3, marker="s", linewidth=1.6, linestyle="--", color="#0F766E", label="Test Avg S3 F1 (%)")
-        for x, y in zip(xs, test_s3):
-            ax.annotate(f"{y:.1f}", (x, y), xytext=(0, -11), textcoords="offset points",
+        for i_pt, (x, y) in enumerate(zip(xs, test_s3)):
+            if gkey == "gamma":
+                offsets = {0: (0, -11), 1: (18, 6), 2: (0, 7), 3: (0, 7)}
+                xy_off = offsets.get(i_pt, (0, -11))
+            else:
+                xy_off = (0, -11)
+            ax.annotate(f"{y:.1f}", (x, y), xytext=xy_off, textcoords="offset points",
                         ha="center", fontsize=6.8, color="#0F766E")
         for x, y in zip(xs, dev_sel):
             ax.annotate(f"{y:.1f}", (x, y), xytext=(0, 5), textcoords="offset points",
@@ -251,9 +256,13 @@ def _plot_sensitivity(rows: List[Dict[str, Any]], out_pdf: Path) -> None:
             ax2 = ax.twinx()
             ax2.spines["top"].set_visible(False)
             l3, = ax2.plot(xs, adv_suff, marker="^", linewidth=1.4, linestyle="-.", color="#B91C1C", label="Adv Sufficiency (↓)")
+            suff_offsets = {0: (16, 1), 1: (-14, -12), 2: (0, -12), 3: (0, -12)}
+            for i_pt, (x, y) in enumerate(zip(xs, adv_suff)):
+                ax2.annotate(f"{y:.3f}", (x, y), xytext=suff_offsets.get(i_pt, (0, -12)),
+                             textcoords="offset points", ha="center", fontsize=6.6, color="#B91C1C")
             ax2.set_ylabel("Adv Sufficiency (↓)", color="#B91C1C")
             ax2.tick_params(axis="y", colors="#B91C1C")
-            ax2.set_ylim(0.04, 0.25)
+            ax2.set_ylim(0.055, 0.275)
         else:
             ax.spines["right"].set_visible(False)
 
