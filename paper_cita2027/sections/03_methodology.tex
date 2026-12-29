@@ -1,0 +1,30 @@
+\section{Methodology}
+\label{sec:method}
+
+Fig.~\ref{fig:framework} illustrates the training and inference architecture of \ours{}. Below we formalize the perturbation taxonomy, the \method{} objective, and the deterministic \rulenorm{} pre-filter.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig1_framework.pdf}
+\caption{Overall architecture of \ours{}. During training (top), a shared encoder yields subword states $H$ for clean and perturbed views, feeding a rationale head ($m$) and evidence-weighted pooling under a four-term loss. At inference (bottom), an optional CPU pre-filter (\rulenorm{}) precedes one encoder pass.}
+\label{fig:framework}
+\end{figure}
+
+\subsection{Vietnamese Orthographic Perturbation Taxonomy}
+We organize Vietnamese orthographic evasion into five families spanning mild (S1), moderate (S2), and severe (S3) levels: (1)~\textbf{Diacritic Drop}, stripping tonal/vowel marks including \emph{\vi{đ}} $\to$ \emph{d} (e.g., \emph{\vi{đồ khốn nạn}} $\to$ \emph{do khon nan}); (2)~\textbf{Diacritic Swap}, substituting alternative valid marks within the same vowel group (e.g., \emph{\vi{khốn}} $\to$ \emph{\vi{khổn}}, \emph{\vi{bẩn}} $\to$ \emph{\vi{bắn}}); (3)~\textbf{Teencode / Phonetic}, mapping syllables to youth slang/phonetic shortcuts (e.g., \emph{\vi{không}} $\to$ \emph{ko}, \emph{\vi{được}} $\to$ \emph{dc}); (4)~\textbf{Obfuscation / Leetspeak}, injecting digit substitutions, delimiters, and elongation (e.g., \emph{\vi{rác}} $\to$ \emph{r@c}, \emph{\vi{r.á.c}}); and (5)~\textbf{Compound Attack}, sequentially composing multiple active perturbations.
+
+To prevent surface memorization between training and testing, we partition perturbation realizations into disjoint sets: even vs.\ odd \emph{teencode} variants, disjoint onset rules (\emph{ph/qu/gi/kh/nh} vs.\ \emph{tr/ngh/th/d/c}), disjoint leetspeak/separators ($a\!\to\!4, e\!\to\!3, o\!\to\!0$ and period/underscore vs.\ $a\!\to\!@, i\!\to\!1, s\!\to\!5, t\!\to\!7$ and hyphen/asterisk/slash), and disjoint target tones (\emph{\vi{huyền, sắc, nặng}} vs.\ \emph{ngang, \vi{hỏi, ngã}}). Under strict holdout (Sec.~\ref{sec:results}), any held-out family is excluded from both standalone augmentation and Compound composition.
+
+\subsection{Evidence-Aligned Robust Training (\method{})}
+For each training pair $(x, y)$, we sample a perturbed view $\tilde{x}$ and encode both views via shared encoder $f_\theta$ into hidden states $H(x) \in \mathbb{R}^{L \times d}$ and $H(\tilde{x}) \in \mathbb{R}^{\tilde{L} \times d}$ (generally $L \neq \tilde{L}$ due to subword splitting). A two-layer rationale head ($\text{Linear} \to \tanh \to \text{Dropout} \to \text{Linear}$) predicts token importance $m(x) = \sigma(\mathrm{MLP}(H(x))) \odot M_x \in [0, 1]^L$ (zeroed on padding via mask $M_x$), computing \emph{evidence-weighted pooling} $z(x) = \sum_{i=1}^L \tilde{m}_i(x) h_i(x)$ with $\tilde{m}_i(x) = m_i(x) / (\sum_{j=1}^L m_j(x) + \epsilon)$ before linear classification yields $p_\theta(y \mid x)$ and $p_\theta(y \mid \tilde{x})$. Subword scores are mean-pooled over aligned subword sets $S_u(x)$ and $S_u(\tilde{x})$ for each shared word $u \in \{1,\dots,W\}$ ($v_u \in \{0,1\}$) via $w_u(x) = \frac{1}{|S_u(x)|}\sum_{i \in S_u(x)} m_i(x)$. The training objective optimizes:
+\begin{equation}
+\label{eq:loss}
+\mathcal{L}(\theta) = \mathcal{L}_{\mathrm{cls}}(x, \tilde{x}, y)
++ \alpha\,\mathcal{L}_{\mathrm{cons}}(x, \tilde{x})
++ \beta\,\mathcal{L}_{\mathrm{evid}}(x, \tilde{x})
++ \gamma\,\mathcal{L}_{\mathrm{sparse}}(x, \tilde{x}),
+\end{equation}
+with $\mathcal{L}_{\mathrm{cls}} = \tfrac{1}{2}[\mathrm{CE}_{\boldsymbol{\omega}}(p_\theta(\cdot \mid x), y) + \mathrm{CE}_{\boldsymbol{\omega}}(p_\theta(\cdot \mid \tilde{x}), y)]$, symmetric prediction consistency $\mathcal{L}_{\mathrm{cons}} = \tfrac{1}{2}[\mathrm{KL}(p_\theta(\cdot \mid x)\,\|\,p_\theta(\cdot \mid \tilde{x})) + \mathrm{KL}(p_\theta(\cdot \mid \tilde{x})\,\|\,p_\theta(\cdot \mid x))]$, word-level evidence alignment $\mathcal{L}_{\mathrm{evid}} = \sum_{u=1}^{W} v_u(w_u(x) - w_u(\tilde{x}))^2 / \max(\sum_{u=1}^{W} v_u, 1)$, and rationale sparsity $\mathcal{L}_{\mathrm{sparse}} = \tfrac{1}{2}\big(\frac{\sum_i m_i(x)M_{x,i}}{\max(\sum_i M_{x,i},1)} + \frac{\sum_i m_i(\tilde{x})M_{\tilde{x},i}}{\max(\sum_i M_{\tilde{x},i},1)}\big)$. Here $\boldsymbol{\omega}$ denotes inverse-frequency class weights preventing minority-class collapse, $\alpha \ge 0$ enforces invariant class predictions, $\beta \ge 0$ aligns cross-view word rationales, and $\gamma \ge 0$ focuses importance weights on salient cues (an optional gold-span branch $\lambda_{\mathrm{sup}}\mathcal{L}_{\mathrm{sup}}$ is inactive when span labels are absent). Checkpoints maximize $\tfrac{1}{2}(\text{Dev Clean F1} + \text{Dev Adv Compound-S2 F1})$.
+
+\subsection{Lightweight Deterministic Normalization (\rulenorm{})}
+To repair surface obfuscation that fragments subwords before encoding, \rulenorm{} applies deterministic CPU regex rules reversing common leetspeak, stripping adversarial delimiters, collapsing character elongation, and normalizing high-confidence slang. Because unconditional normalization can over-modify informal colloquialisms, Sec.~\ref{sec:results} and Sec.~\ref{sec:analysis} evaluate both unconditional \rulenorm{} and a selective noise-gated variant activating only on flagged obfuscated or unaccented inputs.
