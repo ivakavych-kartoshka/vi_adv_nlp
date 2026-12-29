@@ -1,54 +1,44 @@
-# Checklist định dạng: CITA 2027
+# Checklist định dạng: SCI-2027
 
-Nguồn: [trang Call for Papers của CITA](https://cita-conf.org/menu/3).
+**SCI-2027**: 9th International Conference on Smart Computing and Informatics, Hà Nội (Swinburne Vietnam), 26–27/04/2027.
 
-**[CITA]** là yêu cầu ghi trong CFP. **[LNCS]** là chuẩn chung của template Springer, hãy đối chiếu với file hướng dẫn đi kèm template.
+Nguồn: [Call for Papers](https://sciconf.co/call-for-papers) · [Submission Guidelines](https://sciconf.co/submission-guidelines) · [Important Dates](https://sciconf.co/important-dates)
 
-> **Hạn nộp: 31/12/2026** (CFP ghi là mốc dự kiến, không nêu múi giờ).
+**[SCI]** là yêu cầu ghi trên trang hội nghị. **[Springer]** là chuẩn chung, hãy đối chiếu với hướng dẫn trong template.
 
-## 1. Yêu cầu của CITA (sai là bị desk reject)
+> **Hạn nộp full paper: 30/12/2026** (trang hội nghị không nêu múi giờ).
 
-- [x] [CITA] Dùng template **Springer LNCS/LNAI** (`paper_cita2027/llncs.cls` v2.25)
-- [x] [CITA] Độ dài **10–12 trang** (`paper_cita2027/main.pdf`: **12 trang**, phần thân trước References dài ~10,3 trang)
-- [x] [CITA] Viết bằng tiếng Anh
+## Tải template
 
-CFP không nói 10–12 trang có tính References hay không. Cách an toàn: tổng không quá 12 trang, và phần chưa kể References đã đủ 10 trang.
+- [LaTeX](https://sciconf.co/public/assets/doc/Springer-Template-latex.zip)
+- [Microsoft Word](https://sciconf.co/public/assets/doc/Springer-Template-word.zip)
+
+## 1. Yêu cầu của SCI
+
+- [ ] [SCI] Đúng format **Springer LNNS** (Lecture Notes in Networks and Systems)
+- [ ] [SCI] Độ dài **10–12 trang** (quy định ghi cho bản camera-ready; bài dưới 10 trang có thể không được xét)
+- [ ] [SCI] Bài chưa công bố và **không đang được xét ở nơi khác**
+- [ ] [SCI] Nộp qua [Microsoft CMT](https://cmt3.research.microsoft.com/SCI2027)
 
 ## 2. Template và bố cục
 
-- [x] [LNCS] LaTeX dùng `\documentclass[runningheads]{llncs}`, Word dùng template của Springer
-- [x] [LNCS] **Một cột** (không dùng mẫu hai cột kiểu IEEE)
-- [x] [LNCS] Vùng chữ 12,2 × 19,3 cm, giữ nguyên lề
-- [x] [LNCS] Giữ font và cỡ chữ mặc định, thân bài 10pt (đã bỏ `newtxtext`/`newtxmath`, dùng Computer Modern / Latin Modern mặc định + nhánh T5 cho chữ tiếng Việt)
-- [x] [LNCS] Không ép hoặc giãn trang (`\vspace` âm, `\linespread`, `geometry`, đổi font)
+- [ ] [Springer] Dùng đúng file class/style trong template của SCI, không dùng lại `llncs.cls` khi chưa đối chiếu
+- [ ] [Springer] Giữ nguyên lề, font, cỡ chữ; không dùng `\vspace` âm, `\linespread`, `geometry`
+- [ ] [Springer] Abstract và Keywords đúng độ dài, đúng lệnh như file mẫu
+- [ ] [Springer] Khối tác giả, đơn vị, running head theo file mẫu
 
-## 3. Phần đầu bài
+## 3. Hình, bảng, references
 
-- [x] [LNCS] Tiêu đề viết hoa kiểu Title Case
-- [ ] [LNCS] Khối tác giả và đơn vị theo đúng lệnh hoặc style của template *(hiện đang để `Anonymous Author(s)` / `Anonymous Affiliation`; cập nhật thông tin tác giả thật nếu đợt nộp/track trên EasyChair là single-blind hoặc lúc nộp camera-ready)*
-- [x] [LNCS] Abstract khoảng 150–250 từ (đạt `201` từ)
-- [x] [LNCS] Có Keywords ngay sau abstract
-- [x] [LNCS] Running head không bị tràn (đã đặt `\titlerunning`, `\authorrunning`)
+- [ ] [Springer] Chú thích bảng ở trên, chú thích hình ở dưới
+- [ ] [Springer] Mọi hình, bảng đều được nhắc trong bài
+- [ ] [Springer] Kiểu trích dẫn và `\bibliographystyle` theo file mẫu
+- [ ] [Springer] Mọi reference đều được trích và ngược lại, có DOI nếu có
 
-## 4. Đề mục, hình, bảng, công thức
+## 4. Kiểm tra trước khi nộp
 
-- [x] [LNCS] Chỉ đánh số hai cấp đề mục (1 và 1.1; cấp nhỏ hơn dùng `\paragraph{}` không đánh số)
-- [x] [LNCS] Chú thích **bảng ở trên**, chú thích **hình ở dưới**
-- [x] [LNCS] Mọi hình, bảng đều được nhắc trong bài (`Fig. 1–4`, `Table 1–4`)
-- [x] [LNCS] Hình rõ nét, chữ trong hình đọc được, không tràn lề
-- [x] [LNCS] Công thức được đánh số ở bên phải khi cần tham chiếu (`Eq. (1)`)
+- [ ] Không còn `??`, `[?]`, `TODO`, không tràn lề
+- [ ] Font đã được nhúng trong PDF
+- [ ] Đếm lại số trang trên PDF cuối
+- [ ] Upload lên CMT, tải về mở kiểm tra
 
-## 5. References
-
-- [x] [LNCS] Trích dẫn bằng số trong ngoặc vuông, ví dụ [1]
-- [x] [LNCS] LaTeX dùng `\bibliographystyle{splncs04}`
-- [x] [LNCS] Mỗi reference đủ thông tin, có DOI nếu có (đã bổ sung DOI cho toàn bộ bài ACL/EMNLP/EACL/NAACL/AAAI/NDSS/Springer/IEEE/arXiv; 2 bài kỷ yếu cũ không có DOI giữ URL chính thức ACL Anthology / OpenReview)
-- [x] [LNCS] Mọi reference đều được trích trong bài và ngược lại (`19/19` khớp 100%)
-
-## 6. Kiểm tra PDF trước khi nộp
-
-- [x] Đếm lại số trang trên file PDF cuối (`12` trang, `paper_cita2027/main.pdf`)
-- [x] Không còn `??`, `[?]`, `TODO` (`UNDEF=0`, `FONT_WARN=0`)
-- [x] Không có dòng tràn lề (`OVERFULL=0` ở lần chạy cuối `main.log`)
-- [x] Font đã được nhúng (`50/50` font object trong `paper_cita2027/main.pdf` có `emb = yes`)
-- [ ] Upload đúng file lên [EasyChair](https://easychair.org/conferences/?conf=cita2027), rồi tải về mở kiểm tra
+Trang Submission Guidelines không nói có phản biện ẩn danh hay không. Hỏi ban tổ chức nếu cần: editor.sciconf@gmail.com, conference@fe.edu.vn

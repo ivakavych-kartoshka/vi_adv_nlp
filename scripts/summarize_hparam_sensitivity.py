@@ -229,14 +229,14 @@ def _plot_sensitivity(rows: List[Dict[str, Any]], out_pdf: Path) -> None:
         l2, = ax.plot(xs, test_s3, marker="s", linewidth=1.6, linestyle="--", color="#0F766E", label="Test Avg S3 F1 (%)")
         for i_pt, (x, y) in enumerate(zip(xs, test_s3)):
             if gkey == "gamma":
-                offsets = {0: (0, -11), 1: (18, 6), 2: (0, 7), 3: (0, 7)}
-                xy_off = offsets.get(i_pt, (0, -11))
+                offsets = {0: (0, -12), 1: (18, 7), 2: (0, 8), 3: (0, 8)}
+                xy_off = offsets.get(i_pt, (0, -12))
             else:
-                xy_off = (0, -11)
+                xy_off = (0, -12)
             ax.annotate(f"{y:.1f}", (x, y), xytext=xy_off, textcoords="offset points",
                         ha="center", fontsize=6.8, color="#0F766E")
         for x, y in zip(xs, dev_sel):
-            ax.annotate(f"{y:.1f}", (x, y), xytext=(0, 5), textcoords="offset points",
+            ax.annotate(f"{y:.1f}", (x, y), xytext=(0, 6), textcoords="offset points",
                         ha="center", fontsize=6.8, color="#1D4ED8")
 
         def_idx = next((i for i, r in enumerate(grows) if r["is_default"]), None)
@@ -246,6 +246,7 @@ def _plot_sensitivity(rows: List[Dict[str, Any]], out_pdf: Path) -> None:
         ax.set_title(title, fontweight="bold")
         ax.set_xticks(xs)
         ax.set_xticklabels(xlabels)
+        ax.set_xlim(-0.42, len(xs) - 1 + 0.42)
         ax.set_ylim(50.0, 66.5)
         ax.grid(axis="y", linestyle=":", alpha=0.45)
         if idx == 0:
@@ -256,13 +257,13 @@ def _plot_sensitivity(rows: List[Dict[str, Any]], out_pdf: Path) -> None:
             ax2 = ax.twinx()
             ax2.spines["top"].set_visible(False)
             l3, = ax2.plot(xs, adv_suff, marker="^", linewidth=1.4, linestyle="-.", color="#B91C1C", label="Adv Sufficiency (↓)")
-            suff_offsets = {0: (16, 1), 1: (-14, -12), 2: (0, -12), 3: (0, -12)}
+            suff_offsets = {0: (16, 2), 1: (-17, -11), 2: (0, -13), 3: (0, -13)}
             for i_pt, (x, y) in enumerate(zip(xs, adv_suff)):
-                ax2.annotate(f"{y:.3f}", (x, y), xytext=suff_offsets.get(i_pt, (0, -12)),
+                ax2.annotate(f"{y:.3f}", (x, y), xytext=suff_offsets.get(i_pt, (0, -13)),
                              textcoords="offset points", ha="center", fontsize=6.6, color="#B91C1C")
             ax2.set_ylabel("Adv Sufficiency (↓)", color="#B91C1C")
             ax2.tick_params(axis="y", colors="#B91C1C")
-            ax2.set_ylim(0.055, 0.275)
+            ax2.set_ylim(0.045, 0.275)
         else:
             ax.spines["right"].set_visible(False)
 
