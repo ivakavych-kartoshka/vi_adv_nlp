@@ -15,30 +15,30 @@ Nguồn: [Call for Papers](https://sciconf.co/call-for-papers) · [Submission Gu
 
 ## 1. Yêu cầu của SCI
 
-- [ ] [SCI] Đúng format **Springer LNNS** (Lecture Notes in Networks and Systems)
-- [ ] [SCI] Độ dài **10–12 trang** (quy định ghi cho bản camera-ready; bài dưới 10 trang có thể không được xét)
-- [ ] [SCI] Bài chưa công bố và **không đang được xét ở nơi khác**
+- [x] [SCI] Đúng format **Springer LNNS** (Lecture Notes in Networks and Systems) (`paper_sci2027/svmult.cls` v5.5)
+- [x] [SCI] Độ dài **10–12 trang** (`paper_sci2027/main.pdf`: **12 trang**, thân bài ~10,45 trang trước References)
+- [ ] [SCI] Bài chưa công bố và **không đang được xét ở nơi khác** *(tác giả tự xác nhận khi nộp)*
 - [ ] [SCI] Nộp qua [Microsoft CMT](https://cmt3.research.microsoft.com/SCI2027)
 
 ## 2. Template và bố cục
 
-- [ ] [Springer] Dùng đúng file class/style trong template của SCI, không dùng lại `llncs.cls` khi chưa đối chiếu
-- [ ] [Springer] Giữ nguyên lề, font, cỡ chữ; không dùng `\vspace` âm, `\linespread`, `geometry`
-- [ ] [Springer] Abstract và Keywords đúng độ dài, đúng lệnh như file mẫu
-- [ ] [Springer] Khối tác giả, đơn vị, running head theo file mẫu
+- [x] [Springer] Dùng đúng file class/style trong template của SCI, không dùng lại `llncs.cls` khi chưa đối chiếu (`svmult.cls` v5.5 + `spmpsci.bst` trích từ `Springer-Template-latex.zip`)
+- [x] [Springer] Giữ nguyên lề, font, cỡ chữ; không dùng `\vspace` âm, `\linespread`, `geometry` (117 × 191 mm mặc định `svmult`, `newtxtext`/`newtxmath`)
+- [x] [Springer] Abstract và Keywords đúng độ dài, đúng lệnh như file mẫu (`\abstract*{...}`, `\abstract{...}`, `\keywords{...}`; **186 từ** $\le 200$ từ, kèm link GitHub)
+- [x] [Springer] Khối tác giả, đơn vị, running head theo file mẫu (`\title*`, `\titlerunning`, `Nguyen Tien Thuan*` + `Corresponding author.`, `\authorrunning{N. T. Thuan et al.}`, `\institute{... \at ...}`)
 
 ## 3. Hình, bảng, references
 
-- [ ] [Springer] Chú thích bảng ở trên, chú thích hình ở dưới
-- [ ] [Springer] Mọi hình, bảng đều được nhắc trong bài
-- [ ] [Springer] Kiểu trích dẫn và `\bibliographystyle` theo file mẫu
-- [ ] [Springer] Mọi reference đều được trích và ngược lại, có DOI nếu có
+- [x] [Springer] Chú thích bảng ở trên, chú thích hình ở dưới (Table 1–4 ở trên, Fig. 1–4 ở dưới)
+- [x] [Springer] Mọi hình, bảng đều được nhắc trong bài (8/8 nhãn được `\ref`)
+- [x] [Springer] Kiểu trích dẫn và `\bibliographystyle` theo file mẫu (`\bibliographystyle{spmpsci}`, đánh số `[1]` chuẩn Computer Science trong `authorinst.tex`)
+- [x] [Springer] Mọi reference đều được trích và ngược lại, có DOI nếu có (`19/19` khớp 100%; `17/19` có DOI, 2 bài cũ không có DOI đã kèm URL chính thức)
 
 ## 4. Kiểm tra trước khi nộp
 
-- [ ] Không còn `??`, `[?]`, `TODO`, không tràn lề
-- [ ] Font đã được nhúng trong PDF
-- [ ] Đếm lại số trang trên PDF cuối
+- [x] Không còn `??`, `[?]`, `TODO`, không tràn lề (`OVERFULL=0`, `UNDEF=0`, 0 ký tự thiếu trên `paper_sci2027/main.pdf`)
+- [ ] Font đã được nhúng trong PDF *(Tectonic nhúng font `newtx`/OTF khi xuất PDF; khuyến nghị mở Properties -> Fonts hoặc chạy `pdffonts` lần cuối trước khi submit)*
+- [x] Đếm lại số trang trên PDF cuối (`12` trang trên `paper_sci2027/main.pdf` và `overleaf_sci2027.zip`)
 - [ ] Upload lên CMT, tải về mở kiểm tra
 
 Trang Submission Guidelines không nói có phản biện ẩn danh hay không. Hỏi ban tổ chức nếu cần: editor.sciconf@gmail.com, conference@fe.edu.vn

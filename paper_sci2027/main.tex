@@ -1,0 +1,59 @@
+% Springer LNNS Contributed Volume Proceedings Manuscript (SCI-2027: SVMult v5.5)
+\documentclass[graybox]{svmult}
+%
+\usepackage{type1cm}
+\usepackage{makeidx}
+\usepackage{graphicx}
+\usepackage{multicol}
+\usepackage[bottom]{footmisc}
+
+% Load amsmath before newtxtext/newtxmath; handle pdfLaTeX (Overleaf) vs XeTeX (Tectonic)
+\usepackage{amsmath}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T5,T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+
+% Modular configuration (Springer SVMult-compatible packages & paper macros)
+\input{config/packages}
+\input{config/macros}
+
+\begin{document}
+%
+\title*{Evidence-Aligned Robustness and Low-Latency\\Normalization for Vietnamese Toxic Speech}
+\titlerunning{Evidence-Aligned Robustness for Vietnamese Toxic Speech}
+\toctitle{Evidence-Aligned Robustness and Low-Latency Normalization for Vietnamese Toxic Speech}
+
+\author{Nguyen Tien Thuan\thanks{Corresponding author.} \and Pham Kha Vy \and Cao Hong Nga}
+\authorrunning{N. T. Thuan et al.}
+\tocauthor{Nguyen Tien Thuan, Pham Kha Vy, and Cao Hong Nga}
+
+\institute{Nguyen Tien Thuan, Pham Kha Vy, and Cao Hong Nga \at FPT University, Can Tho, Vietnam\\
+e-mail: \href{mailto:thuanntce181024@fpt.edu.vn}{thuanntce181024@fpt.edu.vn}, \href{mailto:vypkce182254@fpt.edu.vn}{vypkce182254@fpt.edu.vn}, \href{mailto:ngach@fe.edu.vn}{ngach@fe.edu.vn}}
+
+\maketitle
+
+% Online & Printed Abstract + Keywords
+\input{sections/00_abstract}
+
+% Main Body Sections
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_methodology}
+\input{sections/04_experimental_setup}
+\input{sections/05_results}
+\input{sections/06_analysis_discussion}
+\input{sections/07_conclusion}
+
+% Springer Disclosure of Interests
+\input{sections/08_credits}
+
+% Bibliography (Springer SVMult Computer Science numbered style: spmpsci.bst)
+\bibliographystyle{spmpsci}
+\bibliography{bib/references}
+
+\end{document}

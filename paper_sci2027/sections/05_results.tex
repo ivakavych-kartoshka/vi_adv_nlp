@@ -1,0 +1,40 @@
+\section{Experimental Results}
+\label{sec:results}
+
+\subsection{RQ1: Multi-Seed Robustness and Out-of-Spec Obfuscation}
+Table~\ref{tab:rq1_multiseed} and Fig.~\ref{fig:severity} report multi-seed \vihsd{} results ($n=6{,}680$). Standard \phobert{} drops by $16.28 \pm 0.61$ F1 under S3 attacks ($66.32\%$ to $50.04\%$) and falls to $44.24\%$ on Compound S3 with $26.33\%$ \bfpr{}. \method{} alone beats \advtrain{} on Avg S3 ($53.57\%$ vs.\ $52.53\%$), Compound S3 ($47.77\%$ vs.\ $46.91\%$), and \bfpr{} ($23.47\%$ vs.\ $26.74\%$). Adding \rulenorm{} to Standard gives a modest single-seed gain ($50.63\% \to 52.44\%$), whereas \ours{} ($+0.0232$\,ms CPU mean) reaches \textbf{$55.90 \pm 1.15\%$ Avg S3} ($+1.54$ over \advnorm{}; $+5.86$ over Standard), \textbf{$52.77 \pm 0.54\%$ Compound S3}, $\deltaf = \mathbf{8.83 \pm 0.75\%}$, and the lowest \bfpr{} (\textbf{$21.72 \pm 1.08\%$}), while beating +\seqnorm{} by $+6.85$ Avg S3 on seed~42 ($56.80\%$ vs.\ $49.95\%$) at $\sim 50\times$ lower latency.
+
+\input{tables/tab_rq1_rq2_multiseed}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.73\textwidth]{figures/fig2_severity_degradation.pdf}
+\caption{Three-seed \phobert{} Macro-F1 across severity levels on \vihsd{} ($n=6{,}680$). \method{} mitigates diacritic drops and swaps, while adding \rulenorm{} closes leetspeak and compound gaps.}
+\label{fig:severity}
+\end{figure}
+
+To test robustness beyond \rulenorm{}, we evaluate four unseen out-of-spec obfuscations ($50\%$ eligible words, seed~42): Cyrillic homoglyphs, slash insertion (e.g., \emph{n/g/u}), extra symbols (\texttt{\$\,!\,8\,9\,2\,(\,\#\,|\,\textasciicircum}), and TextBugger character edits. Across all four splits, \rulenorm{} adds zero gain for \advtrain{} ($58.04\% \to 57.61\%$) or \method{} ($59.61\% \to 59.28\%$), whereas \method{} reaches $59.61\%$ Avg OutSpec F1, beating \advtrain{} ($\Delta=+1.57, p<0.0001$) and \advnorm{} ($\Delta=+1.98, p<0.0001$), with gains on Homoglyph ($+2.57, p=0.0001$), Sym-Leet ($+1.70, p=0.0068$), and Char-Pert.\ ($+1.69, p=0.0049$) and lower \bfpr{} ($16.38\%$ vs.\ $18.41\%$).
+
+\subsection{RQ2: Cross-Backbone, Cross-Dataset, and Strict Holdout}
+Table~\ref{tab:rq2_cross} compares all three benchmarks and backbones (seed~42). On \vihsd{}, \ours{} leads every backbone on Avg S3, Compound S3, and $\deltaf$, peaking on \visobert{} at \textbf{$57.76\%$ Avg S3} and \textbf{$55.23\%$ Compound S3} ($\deltaf=7.62\%$). Without \rulenorm{}, \method{} beats \advtrain{} on \victsd{} ($64.92\%$ vs.\ $63.70\%$) and matches \vsfc{} ($72.32\%$ vs.\ $72.25\%$); with \rulenorm{}, \advnorm{} slightly leads on single-seed \victsd{} ($65.53\%$ vs.\ $65.41\%$) and \vsfc{} ($75.19\%$ vs.\ $74.76\%$), while \ours{} keeps lower $\deltaf$ on \vsfc{} ($9.36\%$ vs.\ $10.06\%$). Under strict holdout (omitting Obfuscation from both standalone and Compound training on seed~42 without \rulenorm{}), Obfuscation S3 drops from $53.04\%$ to $51.07\%$ while Avg S3 stays strong ($54.03\%$, $+3.40$ over Standard). Holding out Compound reaches $49.77\%$ Compound S3 ($+4.98$ over Standard) by shifting sampling weight to elementary families.
+
+\input{tables/tab_rq2_cross_dataset}
+
+\subsection{RQ3: Component Ablation, Sensitivity, and Faithfulness}
+Table~\ref{tab:rq3_ablation} dissects Eq.~\eqref{eq:loss} alongside a \emph{Pooling Only} ($\alpha=\beta=\gamma=0$) control. Zeroing all auxiliary losses collapses Avg S3 to $52.49\%$ and Sufficiency to $0.1942$ and $0.2291$, showing that the regularizers, rather than pooling alone, drive gains. Avg S3 drops most when consistency is removed ($\alpha=0$, $-1.40$), Clean F1 ($-0.43$) and Sufficiency degrade without evidence alignment ($\beta=0$), and Adv Sufficiency degrades to $0.2087$ when sparsity is omitted ($\gamma=0$). \method{} still improves Sufficiency under identical post-hoc $\text{Gradient}\times\text{Input}$ scoring ($0.1242$ Clean and $0.1407$ Adv vs.\ $0.1569$ and $0.3040$ Standard), while intrinsic masks improve further ($0.0969$ and $0.0867$). Across all seven Dataset $\times$ Backbone runs, intrinsic Sufficiency varies by corpus (beating Standard on $4/7$ Clean and $4/7$ Adv splits), and qualitative masks exhibit $L_1$ compression ($0.002$--$0.046$).
+
+\input{tables/tab_rq3_ablation}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/fig_hparam_sensitivity.pdf}
+\caption{One-at-a-time hyperparameter sensitivity of \method{} on \vihsd{} (\phobert{}, seed~42). Default weights ($^*$: $\alpha=0.5, \beta=0.3, \gamma=0.05$) balance peak Dev Selection ($63.53\%$) and optimal Adversarial Sufficiency ($0.0867$).}
+\label{fig:hparam_sensitivity}
+\end{figure}
+
+Fig.~\ref{fig:hparam_sensitivity} validates $\alpha=0.5, \beta=0.3, \gamma=0.05$ via one-at-a-time sweeps (loss $0.4785$--$0.5213$). Setting $\alpha=0.5$ peaks on Dev Selection ($63.53\%$) and Adv Sufficiency ($0.0867$, vs.\ $63.28\%$ and $0.0916$ at $\alpha=0.7$), $\beta=0.3$ peaks across Dev Selection, Clean F1 ($66.22\%$), Avg S3 ($54.24\%$), and Adv Sufficiency ($0.0867$), and $\gamma=0.01$ maximizes Avg S3 ($54.78\%$, or $57.32\%$ with \rulenorm{}) whereas $\gamma=0.05$ reaches the faithfulness knee ($0.0867$).
+
+\subsection{RQ4: Matched-500 Robustness vs.\ Latency Pareto Frontier}
+Table~\ref{tab:rq4_matched500} compares baselines on Matched-500 under End-to-End S3 Latency (eager GPU execution without tensor compilation or quantization). Zero-/few-shot 7B--8B LLMs trail fine-tuned encoders by $>23$ F1 points ($17.97\%$ to $33.56\%$) at $417\times$ to $642\times$ slowdown. Neural normalizers reach $52.68\%$ (+\seqnorm{}, $38.59$\,ms) and $55.50\%$ (+\llmnorm{} Qwen2.5, $340.95$\,ms). By contrast, \ours{} achieves \textbf{$57.48\%$ Avg S3} at $0.78$\,ms per sample ($1.01\times$), significantly beating \advnorm{} (cluster-pooled $\Delta=+3.54, p=0.0058$, $95\%$ CI $[+1.03, +6.01]$) and +\seqnorm{} ($\Delta=+4.96, p=0.0072$), while matching +\llmnorm{} Qwen2.5 ($\Delta=+1.40, p=0.5151$) at $\sim 443\times$ lower latency.
+
+\input{tables/tab_rq4_matched500}
