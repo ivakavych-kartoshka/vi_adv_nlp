@@ -1,26 +1,30 @@
-% Reusable macros for consistent terminology and formatting
-\newcommand{\method}{\textsc{EvidRobust}}
-\newcommand{\rulenorm}{\textsc{RuleNorm}}
-\newcommand{\ours}{\textsc{EvidRobust}+\penalty0\textsc{RuleNorm}}
-\newcommand{\advtrain}{\textsc{AdvTrain}}
-\newcommand{\advnorm}{\textsc{AdvTrain}+\penalty0\textsc{RuleNorm}}
-\newcommand{\seqnorm}{\textsc{Seq2SeqNorm}}
-\newcommand{\llmnorm}{\textsc{LLM-Norm}}
+% Paper-specific consistent notation macros (CITA 2027 LNCS default font safe)
+\newcommand{\method}{{\upshape\mdseries\scshape Evid\-Ro\-bust}}
+\newcommand{\rulenorm}{{\upshape\mdseries\scshape Rule\-Norm}}
+\newcommand{\ours}{{\upshape\mdseries\scshape Evid\-Ro\-bust}+\penalty0{\upshape\mdseries\scshape Rule\-Norm}}
+\newcommand{\advtrain}{{\upshape\mdseries\scshape Adv\-Train}}
+\newcommand{\advnorm}{{\upshape\mdseries\scshape Adv\-Train}+\penalty0{\upshape\mdseries\scshape Rule\-Norm}}
+\newcommand{\seqnorm}{{\upshape\mdseries\scshape Seq2Seq\-Norm}}
+\newcommand{\llmnorm}{{\upshape\mdseries\scshape LLM-Norm}}
 
-\newcommand{\vihsd}{\textsc{ViHSD}}
-\newcommand{\victsd}{\textsc{ViCTSD}}
-\newcommand{\vsfc}{\textsc{UIT-VSFC}}
+\newcommand{\vihsd}{{\upshape\mdseries\scshape ViHSD}}
+\newcommand{\victsd}{{\upshape\mdseries\scshape ViCTSD}}
+\newcommand{\vsfc}{{\upshape\mdseries\scshape UIT-VSFC}}
 
-\newcommand{\phobert}{\text{PhoBERT-v2}}
-\newcommand{\xlmr}{\text{XLM-R}}
-\newcommand{\visobert}{\text{ViSoBERT}}
-\newcommand{\videberta}{\text{ViDeBERTa}}
+\newcommand{\phobert}{Pho\-BERT-v2}
+\newcommand{\xlmr}{XLM-R}
+\newcommand{\visobert}{Vi\-So\-BERT}
+\newcommand{\videberta}{Vi\-De\-BERTa}
 
-\newcommand{\deltaf}{\Delta\text{F1}}
-\newcommand{\bfpr}{\text{Benign FPR}}
+\newcommand{\deltaf}{\ensuremath{\Delta\text{F1}}}
+\newcommand{\bfpr}{Benign FPR}
 
-% Breakable inline code identifier macro (prevents Overfull \hbox on snake_case tokens)
-\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+% Helper for Vietnamese glyphs: T5 switch in pdfLaTeX, native Unicode OpenType in XeTeX
+\ifPDFTeX
+  \newcommand{\vi}[1]{{\fontencoding{T5}\fontfamily{cmr}\selectfont #1}}
+\else
+  \newcommand{\vi}[1]{#1}
+\fi
 
-% No-op compatibility macro for accessibility figure descriptions (ACM -> LNCS)
+% Accessibility no-op macro
 \providecommand{\Description}[1]{}

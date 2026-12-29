@@ -1,45 +1,43 @@
-% Springer LNCS / LNNS Proceedings Manuscript (Version 2.25 template)
-% Modular project structure:
-%   config/   - LaTeX packages and paper-specific macros
-%   sections/ - Modular manuscript sections (00_abstract .. 09_appendix)
-%   tables/   - Publication-ready booktabs tables (LNCS single-column safe)
-%   figures/  - Vector PDF figures generated directly from verified logs
-%   bib/      - Peer-reviewed BibTeX references (splncs04 style)
-
-\documentclass[runningheads]{llncs}
+% Springer LNNS Contributed Volume Proceedings Manuscript (SCI-2027: SVMult v5.5)
+\documentclass[graybox]{svmult}
 %
+\usepackage{type1cm}
+\usepackage{makeidx}
+\usepackage{graphicx}
+\usepackage{multicol}
+\usepackage[bottom]{footmisc}
+
+% Load amsmath before newtxtext/newtxmath; handle pdfLaTeX (Overleaf) vs XeTeX (Tectonic)
+\usepackage{amsmath}
 \usepackage{iftex}
 \ifPDFTeX
   \usepackage[T5,T1]{fontenc}
   \usepackage[utf8]{inputenc}
-\else
-  \usepackage[T1]{fontenc}
 \fi
-% T1 fonts will be used to generate the final print and online PDFs,
-% so please use T1 fonts in your manuscript whenever possible.
-%
-\usepackage{newtxtext}
-\usepackage[varvw]{newtxmath}
-\usepackage{graphicx}
 
-% Modular configuration (additional packages & custom macros)
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+
+% Modular configuration (Springer SVMult-compatible packages & paper macros)
 \input{config/packages}
 \input{config/macros}
 
 \begin{document}
 %
-\title{Evidence-Aligned Adversarial Robustness and Low-Latency Normalization for Vietnamese Toxic Speech Detection}
+\title*{Evidence-Aligned Robustness and Low-Latency\\Normalization for Vietnamese Toxic Speech}
 \titlerunning{Evidence-Aligned Robustness for Vietnamese Toxic Speech}
+\toctitle{Evidence-Aligned Robustness and Low-Latency Normalization for Vietnamese Toxic Speech}
 
-% Double-blind anonymous submission metadata
-\author{Anonymous Author(s)}
-\authorrunning{Anonymous Author(s)}
+\author{Nguyen Tien Thuan\thanks{Corresponding author.} \and Pham Kha Vy \and Cao Hong Nga}
+\authorrunning{N. T. Thuan et al.}
+\tocauthor{Nguyen Tien Thuan, Pham Kha Vy, and Cao Hong Nga}
 
-\institute{Anonymous Affiliation}
+\institute{Nguyen Tien Thuan, Pham Kha Vy, and Cao Hong Nga \at FPT University, Can Tho, Vietnam\\
+e-mail: \href{mailto:thuanntce181024@fpt.edu.vn}{thuanntce181024@fpt.edu.vn}, \href{mailto:vypkce182254@fpt.edu.vn}{vypkce182254@fpt.edu.vn}, \href{mailto:ngach@fe.edu.vn}{ngach@fe.edu.vn}}
 
 \maketitle
 
-% Abstract & Keywords
+% Online & Printed Abstract + Keywords
 \input{sections/00_abstract}
 
 % Main Body Sections
@@ -51,17 +49,11 @@
 \input{sections/06_analysis_discussion}
 \input{sections/07_conclusion}
 
-% Springer LNCS v2.25 Credits (Acknowledgments & Competing Interests)
+% Springer Disclosure of Interests
 \input{sections/08_credits}
 
-% Bibliography (Springer LNCS splncs04 style)
-\clearpage
-\bibliographystyle{splncs04}
+% Bibliography (Springer SVMult Computer Science numbered style: spmpsci.bst)
+\bibliographystyle{spmpsci}
 \bibliography{bib/references}
-
-% Appendix
-\clearpage
-\appendix
-\input{sections/09_appendix}
 
 \end{document}
